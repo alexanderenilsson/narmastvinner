@@ -45,6 +45,9 @@ li.me{font-weight:700;color:var(--accent)}
 #qr{align-self:center;background:#fff;padding:12px;border-radius:10px}#qr img,#qr canvas{display:block}
 .credit{font-size:.75rem;text-align:center;color:var(--muted)}
 .err{color:var(--accent);font-weight:600;text-align:center}
+.clap{position:fixed;bottom:12%;z-index:3;font-size:2.8rem;pointer-events:none;opacity:0;animation:clap 1.8s ease-out forwards}
+@keyframes clap{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-45vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.clap{animation-name:clapfade}@keyframes clapfade{20%,80%{opacity:1}}}
 </style>
 </head>
 <body>
@@ -115,6 +118,38 @@ function score(region,city,pick){
   const dist=km(city[1],city[2],pick.lat,pick.lon);
   const base=1000*Math.exp(-dist/REGIONS[region].scale);
   return {points:Math.round(base*(1+0.5*Math.max(0,GUESS-pick.ms)/GUESS)),dist};
+}
+
+/* ---------- beröm och applåder ---------- */
+// km-gränser per region: full koll, riktigt bra, helt okej. Längre bort: övning ger färdighet.
+const LIMITS={O:[5,12,30],S:[15,50,150],E:[30,150,400],V:[50,300,1000]};
+const PRAISE=[
+  ['Bra där, du har full koll!','Mitt i prick!','Klockrent!','Imponerande!'],
+  ['Riktigt bra!','Snyggt jobbat!','Det var inte långt ifrån!'],
+  ['Helt okej!','Du är på rätt spår.','Inte illa!'],
+  ['Övning ger färdighet.','Nya tag på nästa!','Nu vet du var det ligger!']
+];
+const tier=(region,dist)=>{const i=LIMITS[region].findIndex(l=>dist<=l); return i<0?3:i;};
+function celebrate(n){
+  for(let i=0;i<n;i++){
+    const el=h('span',{class:'clap','aria-hidden':'true'},'👏');
+    el.style.left=(5+Math.random()*80)+'%'; el.style.animationDelay=(Math.random()*0.7)+'s';
+    document.body.append(el); setTimeout(()=>el.remove(),2800);
+  }
+}
+// Mobiler tillåter bara ljud efter att man rört skärmen
+let audio=null;
+addEventListener('pointerdown',()=>{try{audio??=new(window.AudioContext||window.webkitAudioContext)(); if(audio.state!=='running') audio.resume()}catch{}},{capture:true});
+function applaud(sec){ // många korta brusklick låter som handklappningar
+  if(audio?.state!=='running') return;
+  const sr=audio.sampleRate, buf=audio.createBuffer(1,Math.floor(sr*sec),sr), d=buf.getChannelData(0);
+  for(let c=0;c<sec*45;c++){
+    const at=Math.random()*(sec-0.05), from=Math.floor(at*sr), amp=(0.3+Math.random()*0.7)*Math.min(1,(sec-at)/(sec*0.5));
+    for(let i=0;i<sr*0.03&&from+i<d.length;i++) d[from+i]+=(Math.random()*2-1)*amp*Math.exp(-i/(sr*0.006));
+  }
+  const src=audio.createBufferSource(), f=audio.createBiquadFilter(), g=audio.createGain();
+  f.type='bandpass'; f.frequency.value=1500; f.Q.value=0.7; g.gain.value=0.6;
+  src.buffer=buf; src.connect(f).connect(g).connect(audio.destination); src.start();
 }
 
 /* ================= UPPKOPPLING ================= */
@@ -427,7 +462,12 @@ function play(){
         title.textContent=`${city[0]}, ${city[3]}`;
         const r=score(region,city,S.picks[c.i]);
         map.set({pick:S.picks[c.i],answer:city}); map.frame();
-        status.textContent=r.dist==null?'Ingen nål. 0 poäng.':`${fmt(Math.round(r.dist))} km fel. +${fmt(r.points)} poäng`;
+        if(r.dist==null) status.textContent='Ingen nål den här gången. 0 poäng, men nästa tar du!';
+        else{
+          const t=tier(region,r.dist), words=PRAISE[t];
+          status.replaceChildren(h('b',{},(t===0?'👏 ':t===1?'👍 ':'')+words[c.i%words.length]),h('br'),`${fmt(Math.round(r.dist))} km fel. +${fmt(r.points)} poäng`);
+          if(t===0){ celebrate(7); applaud(1.8); }
+        }
       }
     }
     if(c.phase==='wait'){ over.textContent=Math.ceil(-c.t/1000); bar.style.transform='scaleX(1)'; }
@@ -445,16 +485,21 @@ function drawBoard(){
     h('span',{},`${['🥇','🥈','🥉'][j]||(j+1)+'.'} ${p.name}${p.done?'':p.online?' …':' (tappade kontakten)'}`),h('b',{},fmt(p.total)))));
   const top=all.filter(p=>p.total===all[0].total).map(p=>p.name).join(' och ');
   document.getElementById('winner').textContent=waiting.length?'Väntar på '+waiting.map(p=>p.name).join(', ')+'…':`🏆 ${top} vinner!`;
+  if(waiting.length) return;
+  const me=all.find(p=>p.id===S.id), won=!!me&&me.total>0&&me.total===all[0].total;
+  document.getElementById('cheer').textContent=won?'👏 Grattis, snyggt spelat! 👏':me?.total>0?'👏 Bra kämpat! Revansch nästa omgång?':'Övning ger färdighet.';
+  if(won&&!cheered){ cheered=true; celebrate(16); applaud(3.5); }
 }
+let cheered=false;
 function final(){
-  stopGame(); screen='final'; try{wake?.release()}catch{}
+  stopGame(); screen='final'; cheered=false; try{wake?.release()}catch{}
   const {region}=S.game, cities=citiesFor(S.game);
   const rows=cities.map((c,i)=>({c,...score(region,c,S.picks[i])}));
   app.className='';
   app.replaceChildren(
-    h('div',{class:'card'},h('h2',{class:'center',id:'winner'},'Räknar…'),h('ol',{id:'board'})),
+    h('div',{class:'card'},h('h2',{class:'center',id:'winner'},'Räknar…'),h('p',{class:'center',id:'cheer'}),h('ol',{id:'board'})),
     h('div',{class:'card'},h('h2',{},'Dina platser'),h('ul',{},rows.map(r=>h('li',{},
-      h('span',{},r.c[0]+(r.dist==null?' · ingen nål':` · ${fmt(Math.round(r.dist))} km`)),h('b',{},fmt(r.points)))))),
+      h('span',{},(r.dist==null?'':['👏 ','👍 ','',''][tier(region,r.dist)])+r.c[0]+(r.dist==null?' · ingen nål':` · ${fmt(Math.round(r.dist))} km`)),h('b',{},fmt(r.points)))))),
     S.role==='host'?h('button',{id:'new',onclick:newRound},'Ny omgång'):h('p',{class:'muted center'},'Värden kan starta en ny omgång.'),
     leaveButton()
   );
