@@ -18,7 +18,6 @@ Hur många ledamöter har Sveriges riksdag?,349,100,600,ledamöter,https://sv.wi
 Hur många slussar har Göta kanal?,58,10,120,slussar,https://sv.wikipedia.org/wiki/G%C3%B6ta_kanal
 Hur stor är Vättern till ytan?,1886,500,6000,km²,https://sv.wikipedia.org/wiki/V%C3%A4ttern
 Hur djup är Vänern som djupast?,106,20,300,meter,https://sv.wikipedia.org/wiki/V%C3%A4nern
-Hur djup är Siljan som djupast?,134,20,300,meter,https://sv.wikipedia.org/wiki/Siljan
 "Hur långt är det till månen, i snitt?",384400,100000,800000,km,https://sv.wikipedia.org/wiki/M%C3%A5nen
 Hur stor är månens diameter?,3476,1000,10000,km,https://sv.wikipedia.org/wiki/M%C3%A5nen
 Hur långt är det runt jorden vid ekvatorn?,40075,10000,80000,km,https://sv.wikipedia.org/wiki/Jorden
@@ -35,11 +34,9 @@ Hur många våningar har Empire State Building?,102,40,180,våningar,https://sv.
 Hur hög var Cheopspyramiden när den var ny?,147,50,300,meter,https://sv.wikipedia.org/wiki/Cheopspyramiden
 Hur högt är lutande tornet i Pisa?,55,20,150,meter,https://sv.wikipedia.org/wiki/Lutande_tornet_i_Pisa
 Hur lång är kinesiska muren enligt Kinas officiella mått?,21196,2000,40000,km,https://sv.wikipedia.org/wiki/Kinesiska_muren
-Hur många dygn är ett år på Merkurius?,88,20,400,dygn,https://sv.wikipedia.org/wiki/Merkurius
 Hur många jorddygn är ett år på Mars?,687,200,1500,dygn,https://sv.wikipedia.org/wiki/Mars_(planet)
 Hur många jordår tar det för Neptunus att gå runt solen?,165,20,400,år,https://sv.wikipedia.org/wiki/Neptunus
 Vid vilken temperatur smälter guld?,1064,300,2500,°C,https://sv.wikipedia.org/wiki/Guld
-Vid vilken temperatur smälter järn?,1538,500,3000,°C,https://sv.wikipedia.org/wiki/J%C3%A4rn
 Hur fort färdas ljud i luft vid 20 °C?,343,100,1000,m/s,https://sv.wikipedia.org/wiki/Ljudhastighet
 Hur högt sitter korgen i basket?,305,200,450,cm,https://sv.wikipedia.org/wiki/Basket
 Hur många rutor har spelplanen i Monopol?,40,20,80,rutor,https://sv.wikipedia.org/wiki/Monopol_(spel)
@@ -47,7 +44,6 @@ Hur många poäng ger ett vanligt maxibreak i snooker?,147,50,300,poäng,https:/
 Hur många poäng ger en perfekt serie i bowling?,300,100,500,poäng,https://sv.wikipedia.org/wiki/Bowling
 Hur många poäng kan man få med tre pilar i dart?,180,50,350,poäng,https://sv.wikipedia.org/wiki/Dart
 Hur många stationer har Stockholms tunnelbana?,100,40,200,stationer,https://sv.wikipedia.org/wiki/Stockholms_tunnelbana
-Hur stor är Vatikanstaten?,44,5,200,hektar,https://sv.wikipedia.org/wiki/Vatikanstaten
 Hur många NHL-mål gjorde Wayne Gretzky i grundserien?,894,300,1500,mål,https://sv.wikipedia.org/wiki/Wayne_Gretzky
 Hur många landslagsmål gjorde Zlatan Ibrahimović?,62,20,120,mål,https://sv.wikipedia.org/wiki/Zlatan_Ibrahimovi%C4%87
 Hur hög är målningen Mona Lisa?,77,30,250,cm,https://sv.wikipedia.org/wiki/Mona_Lisa
@@ -57,3 +53,49 @@ Hur lång är Inlandsbanan?,1288,400,3000,km,https://sv.wikipedia.org/wiki/Inlan
 Hur lång är Panamakanalen?,80,20,300,km,https://sv.wikipedia.org/wiki/Panamakanalen
 Hur lång är Suezkanalen?,193,50,400,km,https://sv.wikipedia.org/wiki/Suezkanalen
 Hur lång är tunneln under Engelska kanalen?,50,10,120,km,https://sv.wikipedia.org/wiki/Kanaltunneln
+Hur lång är en ishockeyrink med internationella mått?,60,30,100,meter,https://sv.wikipedia.org/wiki/Isrink
+Hur högt är tornet på Stockholms stadshus?,106,50,250,meter,https://sv.wikipedia.org/wiki/Stockholms_stadshus
+Hur höga är tornen på Uppsala domkyrka?,119,50,250,meter,https://sv.wikipedia.org/wiki/Uppsala_domkyrka
+Hur höga är Kölnerdomens torn?,157,50,300,meter,https://sv.wikipedia.org/wiki/K%C3%B6lnerdomen
+Hur högt är tornet där Big Ben hänger?,96,40,250,meter,https://sv.wikipedia.org/wiki/Big_Ben
+Hur högt är CN Tower i Toronto?,553,200,900,meter,https://sv.wikipedia.org/wiki/CN_Tower
+Hur högt är pariserhjulet London Eye?,135,50,300,meter,https://sv.wikipedia.org/wiki/London_Eye
+Hur högt är Karlatornet i Göteborg?,246,100,500,meter,https://sv.wikipedia.org/wiki/Karlatornet
+Hur högt är tv-tornet i Berlin?,368,100,600,meter,https://sv.wikipedia.org/wiki/Fernsehturm
+Hur hög är fallhöjden i Niagarafallen?,54,20,200,meter,https://sv.wikipedia.org/wiki/Niagarafallen
+"Hur högt är världens högsta vattenfall, Angelfallen?",979,200,2000,meter,https://sv.wikipedia.org/wiki/Angelfallen
+"Hur högt är Njupeskär, Sveriges högsta vattenfall?",93,20,300,meter,https://sv.wikipedia.org/wiki/Njupesk%C3%A4r
+Hur djup är Östersjön som djupast?,459,100,1000,meter,https://sv.wikipedia.org/wiki/%C3%96stersj%C3%B6n
+"Hur djup är Bajkalsjön, världens djupaste sjö?",1642,300,3000,meter,https://sv.wikipedia.org/wiki/Bajkalsj%C3%B6n
+Hur hög är Åreskutan?,1420,600,2500,meter,https://sv.wikipedia.org/wiki/%C3%85reskutan
+Hur högt är Matterhorn?,4478,2000,6000,meter,https://sv.wikipedia.org/wiki/Matterhorn
+Hur högt är berget Fuji i Japan?,3776,1500,6000,meter,https://sv.wikipedia.org/wiki/Fuji
+Hur hög är vulkanen Vesuvius?,1281,500,3000,meter,https://sv.wikipedia.org/wiki/Vesuvius
+Hur lång är Themsen?,346,100,1000,km,https://sv.wikipedia.org/wiki/Themsen
+Hur lång är Tower Bridge i London?,244,100,700,meter,https://sv.wikipedia.org/wiki/Tower_Bridge
+Hur många län har Sverige?,21,10,40,län,https://sv.wikipedia.org/wiki/Sveriges_l%C3%A4n
+Hur många länder finns det i Afrika?,54,25,80,länder,https://sv.wikipedia.org/wiki/Afrika
+Hur många förbundsländer har Tyskland?,16,5,40,förbundsländer,https://sv.wikipedia.org/wiki/Tysklands_f%C3%B6rbundsl%C3%A4nder
+Hur många ledamöter har Finlands riksdag?,200,100,400,ledamöter,https://sv.wikipedia.org/wiki/Finlands_riksdag
+Hur många revben har de flesta människor?,24,10,40,revben,https://sv.wikipedia.org/wiki/Revben
+Hur många mjölktänder får ett barn?,20,8,36,tänder,https://sv.wikipedia.org/wiki/Mj%C3%B6lkt%C3%A4nder
+Hur lång är filmen Titanic?,194,90,300,minuter,"https://sv.wikipedia.org/wiki/Titanic_(film,_1997)"
+Hur många Oscars vann filmen Titanic?,11,3,20,Oscars,"https://sv.wikipedia.org/wiki/Titanic_(film,_1997)"
+Hur långt är cykelloppet Vätternrundan?,315,100,600,km,https://sv.wikipedia.org/wiki/V%C3%A4tternrundan
+Hur lång är Transsibiriska järnvägen?,9288,3000,15000,km,https://sv.wikipedia.org/wiki/Transsibiriska_j%C3%A4rnv%C3%A4gen
+Hur lång var Route 66?,3940,1000,8000,km,https://sv.wikipedia.org/wiki/U.S._Route_66
+Hur lång är E4 från Haparanda till Helsingborg?,1590,600,3000,km,https://sv.wikipedia.org/wiki/E4
+Hur många åskådare tar Ullevi vid fotboll?,43200,10000,90000,åskådare,https://sv.wikipedia.org/wiki/Ullevi
+Hur många åskådare tar Wembley i London vid fotboll?,90000,30000,150000,åskådare,https://sv.wikipedia.org/wiki/Wembley_Stadium
+Hur långt är passagerarplanet Airbus A380?,73,30,120,meter,https://sv.wikipedia.org/wiki/Airbus_A380
+Hur många år var Elizabeth II drottning?,70,30,90,år,https://sv.wikipedia.org/wiki/Elizabeth_II
+Hur många OS-guld vann simmaren Michael Phelps?,23,5,40,guld,https://sv.wikipedia.org/wiki/Michael_Phelps
+"Hur lång blev Robert Wadlow, världens längsta människa?",272,200,350,cm,https://sv.wikipedia.org/wiki/Robert_Wadlow
+"Hur gammal blev Jeanne Calment, som har åldersrekordet?",122,100,140,år,https://sv.wikipedia.org/wiki/Jeanne_Calment
+Hur högt är Colosseum i Rom?,48,15,120,meter,https://sv.wikipedia.org/wiki/Colosseum
+Hur många trappsteg har lutande tornet i Pisa?,296,100,600,trappsteg,https://sv.wikipedia.org/wiki/Lutande_tornet_i_Pisa
+Hur lång var gränsen runt Västberlin?,156,30,400,km,https://sv.wikipedia.org/wiki/Berlinmuren
+Hur många sekunder går det på ett dygn?,86400,20000,200000,sekunder,https://sv.wikipedia.org/wiki/Dygn
+Vad är herrarnas världsrekord i höjdhopp?,245,200,300,cm,https://sv.wikipedia.org/wiki/H%C3%B6jdhopp
+Vad är herrarnas världsrekord i längdhopp?,895,600,1200,cm,https://sv.wikipedia.org/wiki/L%C3%A4ngdhopp
+Hur många öar är Venedig byggt på?,118,20,300,öar,https://sv.wikipedia.org/wiki/Venedig

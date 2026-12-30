@@ -1,12 +1,21 @@
 # Närmast vinner
 
-Pricka ut städer på en blindkarta, eller kör en festkväll med blandade rundor. En person skapar spelet, de andra går med via QR-kod eller spelkod.
+Partyspel för mobilen där närmast svar vinner. En person skapar spelet, de andra går med via QR-kod eller spelkod.
 
-- Östergötland, Stockholms län, Sverige, Europa eller världen, 1–20 platser, 10 sekunder per plats
-- Efter omgången länkar varje plats till Wikipedia
-- Värdens mobil minns spelade städer och undviker att upprepa dem
+- 1–20 platser eller frågor per omgång, 10 sekunder var
+- Efter omgången länkar varje plats och fråga till Wikipedia
+- Värdens mobil minns vad som spelats och undviker att upprepa det
 - Poäng för avstånd och snabbhet, gemensam resultatlista på alla mobiler
 - Värdens mobil samlar in resultaten, så håll sidan öppen där
+
+## Spelen
+
+Värden väljer spel i lobbyn och kan byta mellan omgångarna utan att någon behöver gå med på nytt.
+
+- **Karta:** pricka ut platser på en blindkarta (Östergötland, Stockholms län, Sverige, Europa eller världen)
+- **Årtal:** när hände det?
+- **Antal:** hur högt, långt eller många?
+- **Festkväll:** blandade rundor av spelen ovan
 
 ## Festkväll
 

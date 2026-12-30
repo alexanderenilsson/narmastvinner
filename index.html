@@ -137,6 +137,7 @@ const store={get(){try{return JSON.parse(sessionStorage.getItem('narmast')||'{}'
 const fresh=()=>({id:Math.random().toString(36).slice(2,10),name:'',role:null,room:null,gameNo:0,game:null,start:null,picks:[],H:null});
 let S=Object.assign(fresh(),store.get());
 if(S.code||(S.H&&!S.H.party)||(S.game&&!S.game.kind)){ const n=S.name; S=fresh(); S.name=n; }
+if(S.H?.mode==='single') S.H.mode='karta';
 const save=()=>store.set(S);
 const PREFIX='narmast-se-', LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const letters=n=>Array.from({length:n},()=>LETTERS[Math.random()*LETTERS.length|0]).join('');
@@ -228,7 +229,7 @@ function applaud(sec){ // många korta brusklick låter som handklappningar
 const roundPoints=(H,p)=>H.game?H.game.places.reduce((sum,_,i)=>sum+score(H.game,i,p.picks[i]).points,0):0;
 function stateNow(){
   const H=S.H, party=H.mode==='party';
-  return {type:'state',room:S.room,phase:H.phase,gameNo:H.gameNo,game:H.game,elapsed:Date.now()-H.startedAt,region:H.region,count:H.count,
+  return {type:'state',room:S.room,phase:H.phase,gameNo:H.gameNo,game:H.game,elapsed:Date.now()-H.startedAt,mode:H.mode,region:H.region,count:H.count,
     evening:party?{idx:H.idx,rounds:H.party.map(roundName),count:H.partyCount}:null,
     players:Object.entries(H.players).map(([id,p])=>({id,name:p.name,done:p.done,online:id===S.id||Date.now()-(p.seen||0)<10000,
       carry:p.carry||0,total:(p.carry||0)+roundPoints(H,p)}))};
@@ -362,7 +363,7 @@ function home(error){
   const codeIn=h('input',{type:'text',id:'code',placeholder:'Spelkod (4 bokstäver)',maxlength:4,autocapitalize:'characters',autocomplete:'off',value:urlRoom});
   const create=()=>{ if(needName())return;
     S.role='host'; S.room=letters(4);
-    S.H={phase:'lobby',gameNo:0,game:null,startedAt:0,region:'S',count:10,mode:'single',party:[{kind:'karta',region:'S'},{kind:'ar'},{kind:'antal'},{kind:'karta',region:'E'}],partyCount:5,idx:0,players:{[S.id]:{name:S.name,picks:[],done:false}}};
+    S.H={phase:'lobby',gameNo:0,game:null,startedAt:0,region:'S',count:10,mode:'karta',party:[{kind:'karta',region:'S'},{kind:'ar'},{kind:'antal'},{kind:'karta',region:'E'}],partyCount:5,idx:0,players:{[S.id]:{name:S.name,picks:[],done:false}}};
     connecting(); openHost(false); startBeat(); };
   const join=()=>{ if(needName())return; const r=codeIn.value.trim().toUpperCase();
     if(!/^[A-Z]{4}$/.test(r)){err.textContent='Koden har fyra bokstäver.';return;}
@@ -379,7 +380,9 @@ function home(error){
 }
 function connecting(){ screen='connecting'; save(); app.className=''; app.replaceChildren(h('h1',{},'📍 Närmast vinner'),h('p',{class:'center'},'Ansluter…'),leaveButton()); }
 
-const settingsText=()=>view.evening?`Festkväll · ${view.evening.rounds.length} ${view.evening.rounds.length===1?'runda':'rundor'} · ${view.evening.count} ${view.evening.count===1?'fråga':'frågor'} per runda`:`${REGIONS[view.region].name} · ${view.count} ${view.count===1?'plats':'platser'}`;
+const many=(n,one,more)=>`${n} ${n===1?one:more}`;
+const settingsText=()=>view.evening?`Festkväll · ${many(view.evening.rounds.length,'runda','rundor')} · ${many(view.evening.count,'fråga','frågor')} per runda`
+  :view.mode==='karta'?`Karta: ${REGIONS[view.region].name} · ${many(view.count,'plats','platser')}`:`${KINDS[view.mode]} · ${many(view.count,'fråga','frågor')}`;
 function drawLobby(){
   stopGame(); screen='lobby'; app.className='';
   const isHost=S.role==='host', link=location.href.split(/[?#]/)[0]+'?kod='+view.room;
@@ -409,24 +412,26 @@ function drawSetup(box){
   const H=S.H, party=H.mode==='party', redraw=()=>{ publish(); drawSetup(box); };
   const seg=(items,on)=>h('div',{class:'seg'},items.map(([id,label,active])=>h('button',{id,class:active?'':'ghost','aria-pressed':active?'true':'false',onclick:()=>on(id)},label)));
   const key=party?'partyCount':'count', max=party?10:20;
-  const text=()=>{ const n=H[key]; if(!party) return 'Antal platser: '+n;
-    return `Frågor per runda: ${n} · cirka ${Math.max(1,Math.round(H.party.length*(totalMs({places:{length:n}})/60000+0.5)))} min`; };
+  const text=()=>{ const n=H[key], min=Math.max(1,Math.round((party?H.party.length:1)*(totalMs({places:{length:n}})/60000+(party?0.5:0))));
+    return `${party?'Frågor per runda':H.mode==='karta'?'Antal platser':'Antal frågor'}: ${n} · cirka ${min} min`; };
   const label=h('h2',{},text());
-  const range=h('input',{type:'range',id:'count',min:1,max,value:H[key],'aria-label':party?'Frågor per runda':'Antal platser',oninput:e=>{H[key]=+e.target.value;label.textContent=text();},onchange:()=>publish()});
+  const range=h('input',{type:'range',id:'count',min:1,max,value:H[key],'aria-label':party?'Frågor per runda':'Antal',oninput:e=>{H[key]=+e.target.value;label.textContent=text();},onchange:()=>publish()});
   const val=x=>x.kind==='karta'?'karta-'+x.region:x.kind, options=[['ar','Årtal'],['antal','Antal'],...Object.entries(REGIONS).map(([k,r])=>['karta-'+k,'Karta: '+r.name])];
   const parse=v=>v.startsWith('karta-')?{kind:'karta',region:v.slice(6)}:{kind:v};
   box.replaceChildren(
-    seg([['single','Bara karta',!party],['party','🎉 Festkväll',party]],id=>{H.mode=id;redraw();}),
+    h('h2',{},'Välj spel'),
+    seg([['karta','📍 Karta'],['ar','📅 Årtal'],['antal','🔢 Antal'],['party','🎉 Festkväll']].map(([id,t])=>[id,t,H.mode===id]),id=>{H.mode=id;redraw();}),
     ...(party?[h('p',{class:'muted'},'Blandade rundor med gemensam ställning. Du startar varje runda, och sista frågan ger dubbla poäng.'),
       ...H.party.map((x,i)=>h('div',{class:'row'},h('b',{},i+1),
         h('select',{'aria-label':'Runda '+(i+1),onchange:e=>{H.party[i]=parse(e.target.value);redraw();}},options.map(([v,t])=>h('option',{value:v,selected:v===val(x)},t))),
         h('button',{class:'ghost','aria-label':'Ta bort runda '+(i+1),disabled:H.party.length<2,onclick:()=>{H.party.splice(i,1);redraw();}},'×'))),
       H.party.length<8?h('button',{id:'addround',class:'ghost',onclick:()=>{const last=H.party.at(-1).kind;H.party.push(last==='ar'?{kind:'antal'}:{kind:'ar'});redraw();}},'+ Lägg till runda'):'']
-      :[seg(Object.entries(REGIONS).map(([k,r])=>['r'+k,r.name,k===H.region]),id=>{H.region=id.slice(1);redraw();})]),
+      :H.mode!=='karta'?[h('p',{class:'muted'},H.mode==='ar'?'När hände det? Dra markören till rätt år.':'Hur högt, långt eller många? Dra markören till rätt siffra.')]
+      :[h('p',{class:'muted'},'Var ligger platsen? Välj karta.'),seg(Object.entries(REGIONS).map(([k,r])=>['r'+k,r.name,k===H.region]),id=>{H.region=id.slice(1);redraw();})]),
     label,range);
 }
 function startRound(){
-  const H=S.H, party=H.mode==='party', x=party?H.party[H.idx]:{kind:'karta',region:H.region};
+  const H=S.H, party=H.mode==='party', x=party?H.party[H.idx]:{kind:H.mode,region:H.region};
   const pool=x.kind==='karta'?x.region:x.kind, list=QUESTIONS[pool]||DATA[pool].cities;
   H.phase='game'; H.gameNo++;
   H.game={kind:x.kind,region:x.region||null,places:pickCities(pool,party?H.partyCount:H.count).map(i=>list[i]),double:party&&H.idx===H.party.length-1};
@@ -635,7 +640,7 @@ function play(){
       chip.hidden=!(isDouble(G,c.i)&&c.phase!=='wait');
       pts.textContent=`${fmt(totalAt(c.phase==='reveal'?c.i+1:c.i))} poäng`;
       over.textContent='';
-      if(c.phase==='wait'){ title.textContent=ev?roundName(G):'Gör dig redo'; status.textContent=ev?'Gör dig redo':''; if(isMap){ map.set({}); map.reset(); } else ask.wait(); }
+      if(c.phase==='wait'){ title.textContent=roundName(G); status.textContent='Gör dig redo'; if(isMap){ map.set({}); map.reset(); } else ask.wait(); }
       else if(c.phase==='guess'){
         title.textContent=city[0];
         if(isMap){ map.set({pick:S.picks[c.i]}); map.reset(); status.textContent=S.picks[c.i]?'Nålen är satt. Du kan flytta den.':'Tryck på kartan.'; }
