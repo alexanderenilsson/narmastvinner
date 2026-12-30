@@ -1,12 +1,36 @@
 # Närmast vinner
 
-Pricka ut städer på en blindkarta. En person skapar spelet, de andra går med via QR-kod eller spelkod.
+Pricka ut städer på en blindkarta, eller kör en festkväll med blandade rundor. En person skapar spelet, de andra går med via QR-kod eller spelkod.
 
 - Östergötland, Stockholms län, Sverige, Europa eller världen, 1–20 platser, 10 sekunder per plats
 - Efter omgången länkar varje plats till Wikipedia
 - Värdens mobil minns spelade städer och undviker att upprepa dem
 - Poäng för avstånd och snabbhet, gemensam resultatlista på alla mobiler
 - Värdens mobil samlar in resultaten, så håll sidan öppen där
+
+## Festkväll
+
+Värden väljer **Festkväll** i lobbyn och sätter ihop upp till åtta rundor: karta, årtal eller antal, 1–10 frågor per runda. Poängen följer med mellan rundorna, värden startar varje runda och kvällens sista fråga ger dubbla poäng.
+
+## Visa på tv
+
+1. Öppna spelet på en dator som är kopplad till tv:n.
+2. Skriv in spelkoden och välj **Visa på tv**, sedan **Helskärm** nere till höger.
+
+Tv:n spelar inte själv. Den visar QR-kod, fråga, nedräkning, allas svar vid facit, ställning och prispall. Tappar den kontakten fortsätter spelet på mobilerna.
+
+## Ändra frågorna
+
+Frågorna ligger i [`fragor/artal.csv`](fragor/artal.csv) och [`fragor/antal.csv`](fragor/antal.csv). En rad är en fråga:
+
+```
+fråga,svar,min,max,enhet,wikipedia
+Hur hög är Mona Lisa?,77,30,250,cm,https://sv.wikipedia.org/wiki/Mona_Lisa
+```
+
+- `min` och `max` är reglagets ändar. Lägg inte svaret mitt emellan varje gång.
+- Bara heltal. Rader där svaret ligger utanför min–max, eller som saknar Wikipedialänk, hoppas över.
+- `artal.csv` har ingen kolumn för enhet.
 
 ## Ändra platserna
 

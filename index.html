@@ -48,6 +48,35 @@ li.me{font-weight:700;color:var(--accent)}
 .err{color:var(--accent);font-weight:600;text-align:center}
 .clap{position:fixed;bottom:12%;z-index:3;font-size:2.8rem;pointer-events:none;opacity:0;animation:clap 1.8s ease-out forwards}
 @keyframes clap{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-45vh) scale(1.2)}}
+select{font:inherit;flex:1;min-width:0;padding:11px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center}.row b{width:1.4em;text-align:center}.row button{padding:10px 15px}
+.chip{align-self:center;background:var(--bar);color:#1c2733;font-weight:750;border-radius:99px;padding:4px 14px}
+.city.q{font-size:1.35rem}
+.ask{flex:1;min-height:200px;position:relative;border-radius:12px;background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:26px;padding:18px 24px}
+.val{font-size:3.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.05}.val small{font-size:1.2rem;font-weight:600;color:var(--muted)}
+.axis{position:relative;height:72px;touch-action:none;cursor:pointer;border-radius:10px}
+.axis::before{content:"";position:absolute;left:0;right:0;top:32px;height:8px;border-radius:4px;background:var(--line)}
+.axis i{position:absolute;top:36px;width:40px;height:40px;margin:-20px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 1px 6px #0006}
+.axis i.idle{background:var(--muted);opacity:.55}.axis i.ans{background:var(--ok);width:26px;height:26px;margin:-13px}
+.ends{display:flex;justify-content:space-between;margin-top:-22px;color:var(--muted);font-variant-numeric:tabular-nums}
+.step{display:flex;justify-content:center;gap:14px}.step button{width:76px;font-size:1.5rem;padding:9px;background:transparent;color:var(--ink);border:2px solid var(--line)}
+/* storbild */
+.tv .line .over{color:var(--line);font-size:9em}.tv .line .over:empty{display:none}
+#app.tv{max-width:none;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:2.2vh 2.2vw;gap:1.8vh;font-size:clamp(15px,2.5vh,40px)}
+.tv h1{font-size:2em}.tv h2{font-size:1.4em}.tv .muted{font-size:1em}.tv .card{padding:1em;gap:.7em;border-radius:.7em}
+.tv .city{font-size:2.5em}.tv .timer{height:.6em;flex:none}.tv .chip{font-size:1.1em}
+.tv .cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19em);gap:1.4vw}.tv .cols.half{grid-template-columns:1fr 1fr}
+.tv .side{overflow:hidden;gap:.3em}.tv li{padding:.28em .1em;align-items:center}.tv li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv .side.many li{font-size:.72em}.tv li em{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.45em}.tv li.near{font-weight:800}
+.tv #qr{padding:2vh}.tv .code{font-size:4.2em}
+.tv .names{display:flex;flex-wrap:wrap;gap:.5em;align-content:flex-start}.tv .names{font-size:1.35em}.tv .cols.half .side li{font-size:1.35em}.tv .cols.half .side.many li{font-size:.8em}.tv .names span{background:var(--bg);border-radius:99px;padding:.3em .9em;font-weight:650}
+.tv .line{flex:1;min-height:0;position:relative;border-radius:12px;background:var(--card);overflow:hidden}
+.tv .line .in{position:absolute;left:7%;right:7%;bottom:22%}.tv .line .in::before{content:"";position:absolute;left:0;right:0;top:-.25em;height:.5em;border-radius:.25em;background:var(--line)}
+.tv .line .in>*{position:absolute}.tv .lab{top:.8em;transform:translateX(-50%);color:var(--muted);white-space:nowrap}.tv .facit{top:.55em;transform:translateX(-50%);color:var(--ok);font-weight:800;font-size:1.8em;white-space:nowrap}
+.tv .stem{width:3px;margin-left:-1.5px;bottom:0;opacity:.8}.tv .who{white-space:nowrap;color:#fff;font-weight:700;border-radius:.4em;padding:.12em .5em;line-height:1.25}
+.tv .podium{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:1.5vw}.tv .podium div{width:24%;text-align:center;font-weight:750}
+.tv .podium p{font-size:1.35em;overflow:hidden;text-overflow:ellipsis}.tv .podium i{display:flex;font-style:normal;align-items:flex-start;justify-content:center;padding-top:.3em;font-size:2.4em;background:var(--bar);border-radius:.25em .25em 0 0;margin-top:.2em}
+.tvbar{position:fixed;right:10px;bottom:8px;display:flex;gap:6px;opacity:.25;z-index:4}.tvbar:hover,.tvbar:focus-within{opacity:1}.tvbar button{font-size:.8rem;padding:7px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.clap{animation-name:clapfade}@keyframes clapfade{20%,80%{opacity:1}}}
 </style>
 </head>
@@ -70,6 +99,10 @@ const REGIONS = {
 const FILES={O:'ostergotland',B:'stockholm',S:'sverige',E:'europa',V:'varlden'};
 const WIKI=/^https:\/\/(sv|en)\.wikipedia\.org\/wiki\/./;
 const csvRow=line=>[...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m=>m[1]!=null?m[1].replace(/""/g,'"'):m[2].trim());
+const QFILES={ar:'artal',antal:'antal'}, QUESTIONS={ar:[],antal:[]};
+const KINDS={karta:'Karta',ar:'Årtal',antal:'Antal'};
+// En fråga är [text, svar, min, max, enhet, wikipedia]
+const isQuestion=q=>Array.isArray(q)&&typeof q[0]==='string'&&!!q[0]&&[q[1],q[2],q[3]].every(Number.isInteger)&&q[2]<q[3]&&q[1]>=q[2]&&q[1]<=q[3]&&typeof q[4]==='string'&&WIKI.test(q[5]);
 const isPlace=p=>Array.isArray(p)&&typeof p[0]==='string'&&!!p[0]&&Number.isFinite(p[1])&&Number.isFinite(p[2])&&typeof p[3]==='string'&&WIKI.test(p[4]);
 async function loadPlaces(){
   await Promise.all(Object.entries(FILES).map(async([region,file])=>{
@@ -78,6 +111,14 @@ async function loadPlaces(){
     DATA[region].cities=(await res.text()).split(/\r?\n/).map(csvRow)
       .map(([name,lat,lon,area,url])=>[name,parseFloat(lat),parseFloat(lon),area||'',url||'']).filter(isPlace);
     if(!DATA[region].cities.length) throw new Error(file);
+  }));
+  await Promise.all(Object.entries(QFILES).map(async([kind,file])=>{
+    const res=await fetch('fragor/'+file+'.csv',{cache:'no-cache'});
+    if(!res.ok) throw new Error(file);
+    const [head,...rows]=(await res.text()).replace(/^\ufeff/,'').split(/\r?\n/).map(csvRow);
+    const col=n=>head.indexOf(n), int=v=>/^-?\d+$/.test(v||'')?+v:NaN;
+    QUESTIONS[kind]=rows.map(c=>[c[col('fråga')],int(c[col('svar')]),int(c[col('min')]),int(c[col('max')]),c[col('enhet')]||'',c[col('wikipedia')]||'']).filter(isQuestion);
+    if(!QUESTIONS[kind].length) throw new Error(file);
   }));
 }
 const COUNTDOWN=3000, GUESS=10000, REVEAL=7000, ROUND=GUESS+REVEAL;
@@ -95,7 +136,7 @@ function h(tag,attrs,...kids){
 const store={get(){try{return JSON.parse(sessionStorage.getItem('narmast')||'{}')}catch{return{}}},set(v){try{sessionStorage.setItem('narmast',JSON.stringify(v))}catch{}}};
 const fresh=()=>({id:Math.random().toString(36).slice(2,10),name:'',role:null,room:null,gameNo:0,game:null,start:null,picks:[],H:null});
 let S=Object.assign(fresh(),store.get());
-if(S.code||S.H?.code||(S.game&&!S.game.places)||(S.H?.game&&!S.H.game.places)){ const n=S.name; S=fresh(); S.name=n; }
+if(S.code||(S.H&&!S.H.party)||(S.game&&!S.game.kind)){ const n=S.name; S=fresh(); S.name=n; }
 const save=()=>store.set(S);
 const PREFIX='narmast-se-', LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const letters=n=>Array.from({length:n},()=>LETTERS[Math.random()*LETTERS.length|0]).join('');
@@ -104,16 +145,22 @@ const banner=document.getElementById('banner');
 const notice=t=>{banner.textContent=t||''};
 let screen='', view=null, peer=null, conn=null, conns=new Map(), beat=null;
 const totalMs=g=>COUNTDOWN+g.places.length*ROUND;
+// hoppar över grönt, det är facit
+const colorOf=i=>{const a=Math.round(i*137.5+350)%300; return `hsl(${a<100?a:a+60} 62% ${i%2?45:36}%)`;};
 const isDone=()=>!!S.game&&Date.now()>=S.start+totalMs(S.game);
 
 /* ---------- vilka städer ---------- */
 // Värden skickar med själva platserna, så att alla mobiler får samma även om listan just ändrats.
-const validGame=g=>!!g&&Object.hasOwn(DATA,g.region)&&Array.isArray(g.places)&&g.places.length>0&&g.places.length<=20&&g.places.every(isPlace);
+const validGame=g=>!!g&&Object.hasOwn(KINDS,g.kind)&&(g.kind!=='karta'||Object.hasOwn(REGIONS,g.region))&&Array.isArray(g.places)&&g.places.length>0&&g.places.length<=20&&g.places.every(g.kind==='karta'?isPlace:isQuestion);
+const roundName=x=>x.kind==='karta'?'Karta: '+REGIONS[x.region].name:KINDS[x.kind];
+const wikiOf=(g,c)=>g.kind==='karta'?c[4]:c[5];
+const isDouble=(g,i)=>!!g.double&&i===g.places.length-1;
 const citiesFor=g=>g.places;
 // Värdens mobil minns vad som spelats. En stad kommer tillbaka först när nästan alla andra har varit med.
+// region är en karta eller en frågetyp (ar, antal)
 function pickCities(region,count){
   let used={}; try{used=JSON.parse(localStorage.getItem('narmast-spelade')||'{}')}catch{}
-  const names=DATA[region].cities.map(c=>c[0]), old=(used[region]||[]).filter(n=>names.includes(n));
+  const names=(QUESTIONS[region]||DATA[region].cities).map(c=>c[0]), old=(used[region]||[]).filter(n=>names.includes(n));
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
   const all=names.map((_,i)=>i);
   let pool=shuffle(all.filter(i=>!old.includes(names[i]))), keep=old;
@@ -130,12 +177,19 @@ function pickCities(region,count){
 
 /* ---------- poäng ---------- */
 function km(a,b,c,d){ const r=Math.PI/180, x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.min(1,Math.sqrt(x))); }
-function score(region,city,pick){
-  if(!pick) return {points:0,dist:null};
-  const dist=km(city[1],city[2],pick.lat,pick.lon);
-  const base=1000*Math.exp(-dist/REGIONS[region].scale);
-  return {points:Math.round(base*(1+0.5*Math.max(0,GUESS-pick.ms)/GUESS)),dist};
+// dist är km på kartan, annars skillnaden mellan svar och facit
+function score(g,i,pick){
+  const c=g.places[i];
+  if(!pick||(g.kind==='karta')!==('lat' in pick)) return {points:0,dist:null};
+  const dist=g.kind==='karta'?km(c[1],c[2],pick.lat,pick.lon):Math.abs(pick.v-c[1]);
+  const base=1000*Math.exp(-dist/(g.kind==='karta'?REGIONS[g.region].scale:(c[3]-c[2])*0.07));
+  return {points:Math.round(base*(1+0.5*Math.max(0,GUESS-pick.ms)/GUESS)*(isDouble(g,i)?2:1)),dist};
 }
+const year=n=>String(n);
+const showVal=(g,c,v)=>g.kind==='ar'?year(v):fmt(v);
+const withUnit=(g,c,v)=>g.kind==='ar'?year(v):fmt(v)+' '+c[4];
+const missText=(g,c,dist)=>g.kind==='karta'?fmt(Math.round(dist))+' km':g.kind==='ar'?dist+' år':fmt(dist)+' '+c[4];
+const stepOf=c=>{const w=(c[3]-c[2])/400; for(let m=1;;m*=10) for(const k of [1,2,5]) if(k*m>=w) return k*m;};
 
 /* ---------- beröm och applåder ---------- */
 // km-gränser per region: full koll, riktigt bra, helt okej. Längre bort: övning ger färdighet.
@@ -146,7 +200,7 @@ const PRAISE=[
   ['Helt okej!','Du är på rätt spår.','Inte illa!'],
   ['Övning ger färdighet.','Nya tag på nästa!','Nu vet du var det ligger!']
 ];
-const tier=(region,dist)=>{const i=LIMITS[region].findIndex(l=>dist<=l); return i<0?3:i;};
+const tier=(g,c,dist)=>{const lim=g.kind==='karta'?LIMITS[g.region]:[Math.max(stepOf(c),(c[3]-c[2])*0.01),(c[3]-c[2])*0.04,(c[3]-c[2])*0.12]; const i=lim.findIndex(l=>dist<=l); return i<0?3:i;};
 function celebrate(n){
   for(let i=0;i<n;i++){
     const el=h('span',{class:'clap','aria-hidden':'true'},'👏');
@@ -171,19 +225,34 @@ function applaud(sec){ // många korta brusklick låter som handklappningar
 
 /* ================= UPPKOPPLING ================= */
 // Den som skapar spelet (värden) samlar in allas nålar och skickar ut resultatlistan.
+const roundPoints=(H,p)=>H.game?H.game.places.reduce((sum,_,i)=>sum+score(H.game,i,p.picks[i]).points,0):0;
 function stateNow(){
-  const H=S.H, cities=H.game?citiesFor(H.game):[], region=H.game?H.game.region:H.region;
+  const H=S.H, party=H.mode==='party';
   return {type:'state',room:S.room,phase:H.phase,gameNo:H.gameNo,game:H.game,elapsed:Date.now()-H.startedAt,region:H.region,count:H.count,
+    evening:party?{idx:H.idx,rounds:H.party.map(roundName),count:H.partyCount}:null,
     players:Object.entries(H.players).map(([id,p])=>({id,name:p.name,done:p.done,online:id===S.id||Date.now()-(p.seen||0)<10000,
-      total:cities.reduce((sum,c,i)=>sum+score(region,c,p.picks[i]).points,0)}))};
+      carry:p.carry||0,total:(p.carry||0)+roundPoints(H,p)}))};
 }
+// Tv:n får veta hur många som svarat, men själva svaren först när tiden för frågan är ute.
+function tvState(st){
+  const H=S.H; if(H.phase!=='game') return st;
+  const t=Date.now()-H.startedAt-COUNTDOWN, i=Math.floor(t/ROUND), open=t<0?0:i+(t%ROUND>=GUESS?1:0);
+  return {...st,answered:H.game.places.map((_,k)=>Object.values(H.players).filter(p=>p.picks[k]).length),
+    picks:Object.fromEntries(Object.entries(H.players).map(([id,p])=>[id,H.game.places.slice(0,open).map((_,k)=>p.picks[k]||null)]))};
+}
+const tvs=new Set();
 function publish(){
   if(S.role!=='host') return;
   const st=stateNow();
   for(const c of conns.values()) if(c.open) c.send(st);
+  if(tvs.size){ const t=tvState(st); for(const c of tvs) if(c.open) c.send(t); else if(c.gone) tvs.delete(c); }
   save(); apply(st);
 }
-const cleanPicks=a=>(Array.isArray(a)?a.slice(0,20):[]).map(p=>p&&[p.lat,p.lon,p.ms].every(Number.isFinite)?{lat:p.lat,lon:p.lon,ms:Math.max(0,Math.min(GUESS,p.ms))}:null);
+const cleanPicks=a=>(Array.isArray(a)?a.slice(0,20):[]).map(p=>{
+  if(!p||!Number.isFinite(p.ms)) return null;
+  const ms=Math.max(0,Math.min(GUESS,p.ms));
+  return Number.isFinite(p.v)?{v:p.v,ms}:[p.lat,p.lon].every(Number.isFinite)?{lat:p.lat,lon:p.lon,ms}:null;
+});
 
 function openHost(resuming){
   const p=peer=new Peer(PREFIX+S.room);
@@ -192,6 +261,7 @@ function openHost(resuming){
     let pid=null;
     c.on('data',m=>{
       const H=S.H; if(!H||!m) return;
+      if(m.type==='hello'&&m.tv){ if(tvs.size>=5) [...tvs][0].close(); tvs.add(c); publish(); return; }
       if(m.type==='hello'&&typeof m.id==='string'&&/^[a-z0-9]{1,12}$/.test(m.id)&&m.id!==S.id){
         if(!Object.hasOwn(H.players,m.id)){
           if(Object.keys(H.players).length>=20){c.send({type:'full'});return;}
@@ -209,6 +279,7 @@ function openHost(resuming){
         if(m.type==='bye'){ delete H.players[pid]; conns.delete(pid); publish(); }
       }
     });
+    c.on('close',()=>{c.gone=true;tvs.delete(c)});
   });
   p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed&&p.disconnected)p.reconnect()},1500));
   p.on('error',e=>{
@@ -226,7 +297,7 @@ function openGuest(){
   p.on('open',()=>{
     if(p!==peer) return;
     const c=conn=p.connect(PREFIX+S.room,{reliable:true,serialization:'json'});
-    c.on('open',()=>{c.send({type:'hello',id:S.id,name:S.name});report()});
+    c.on('open',()=>{c.send(S.role==='tv'?{type:'hello',tv:true}:{type:'hello',id:S.id,name:S.name});report()});
     c.on('data',m=>{ if(c!==conn) return; lastMsg=Date.now();
       if(m.type==='state'){ const first=!joinedOnce; joinedOnce=true; notice(''); apply(m); if(first) report(); }
       if(m.type==='full') leave('Spelet är fullt.'); });
@@ -235,13 +306,14 @@ function openGuest(){
   p.on('error',e=>{ if(p!==peer) return;
     if(e.type==='peer-unavailable'&&!joinedOnce&&!S.game) leave('Hittar inget spel med koden '+S.room+'.'); else retryLater(); });
 }
-function retryLater(){ if(S.role!=='guest'||retryAt) return; notice('Tappade kontakten med värden, försöker igen…'); retryAt=Date.now()+2000; }
+const isClient=()=>S.role==='guest'||S.role==='tv';
+function retryLater(){ if(!isClient()||retryAt) return; notice('Tappade kontakten med värden, försöker igen…'); retryAt=Date.now()+2000; }
 
 function startBeat(){
   clearInterval(beat);
   beat=setInterval(()=>{
     if(S.role==='host') publish();
-    else if(S.role==='guest'){
+    else if(isClient()){
       if(retryAt){ if(Date.now()>=retryAt) openGuest(); }
       else if(Date.now()-lastMsg>12000) retryLater(); else report();
     }
@@ -250,11 +322,11 @@ function startBeat(){
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden) return;
   if(S.role==='host'&&peer?.disconnected&&!peer.destroyed) peer.reconnect();
-  if(S.role==='guest'&&!conn?.open) openGuest();
+  if(isClient()&&!conn?.open) openGuest();
 });
 
 function report(){
-  if(!S.role) return;
+  if(!S.role||S.role==='tv') return;
   if(S.role==='host'){
     const me=S.H.players[S.id];
     if(S.H.phase==='game'&&S.gameNo===S.H.gameNo){ me.picks=S.picks; me.done=isDone(); }
@@ -264,6 +336,7 @@ function report(){
 // Alla mobiler byter skärm utifrån värdens läge
 function apply(st){
   view=st;
+  if(S.role==='tv') return tvApply(st);
   if(st.phase==='lobby'){ if(screen!=='lobby') drawLobby(); else updateLobby(); return; }
   if(st.gameNo!==S.gameNo||!S.game){ if(!validGame(st.game)) return; S.gameNo=st.gameNo; S.game=st.game; S.start=Date.now()-st.elapsed; S.picks=[]; save(); play(); }
   else if(screen!=='game'&&screen!=='final') play();
@@ -273,7 +346,7 @@ function apply(st){
 function leave(message){
   const old=peer;
   if(S.role==='guest'&&conn?.open&&!message) conn.send({type:'bye'});
-  clearInterval(beat); stopGame(); view=null; joinedOnce=false; conns=new Map();
+  clearInterval(beat); stopGame(); view=null; joinedOnce=false; conns=new Map(); tvs.clear(); document.querySelector('.tvbar')?.remove(); try{if(document.fullscreenElement)document.exitFullscreen()}catch{}
   const name=S.name; S=fresh(); S.name=name; save();
   peer=conn=null; setTimeout(()=>old?.destroy(),200);
   notice(''); home(message);
@@ -289,21 +362,24 @@ function home(error){
   const codeIn=h('input',{type:'text',id:'code',placeholder:'Spelkod (4 bokstäver)',maxlength:4,autocapitalize:'characters',autocomplete:'off',value:urlRoom});
   const create=()=>{ if(needName())return;
     S.role='host'; S.room=letters(4);
-    S.H={phase:'lobby',gameNo:0,game:null,startedAt:0,region:'S',count:10,players:{[S.id]:{name:S.name,picks:[],done:false}}};
+    S.H={phase:'lobby',gameNo:0,game:null,startedAt:0,region:'S',count:10,mode:'single',party:[{kind:'karta',region:'S'},{kind:'ar'},{kind:'antal'},{kind:'karta',region:'E'}],partyCount:5,idx:0,players:{[S.id]:{name:S.name,picks:[],done:false}}};
     connecting(); openHost(false); startBeat(); };
   const join=()=>{ if(needName())return; const r=codeIn.value.trim().toUpperCase();
     if(!/^[A-Z]{4}$/.test(r)){err.textContent='Koden har fyra bokstäver.';return;}
     S.role='guest'; S.room=r; connecting(); openGuest(); startBeat(); };
+  const showTv=()=>{ const r=codeIn.value.trim().toUpperCase();
+    if(!/^[A-Z]{4}$/.test(r)){err.textContent='Skriv spelkoden från värdens mobil först.';codeIn.focus();return;}
+    S.role='tv'; S.room=r; connecting(); openGuest(); startBeat(); };
   app.replaceChildren(
     h('h1',{},'📍 Närmast vinner'), name, err,
     urlRoom?'':h('div',{class:'card'},h('button',{id:'create',onclick:create},'Skapa nytt spel'),h('p',{class:'muted center'},'eller gå med i någon annans:')),
-    h('div',{class:'card'},codeIn,h('button',{id:'join',class:urlRoom?'':'ghost',onclick:join},'Gå med')),
+    h('div',{class:'card'},codeIn,h('button',{id:'join',class:urlRoom?'':'ghost',onclick:join},'Gå med'),urlRoom?'':h('button',{id:'tv',class:'ghost',onclick:showTv},'📺 Visa på tv')),
     h('p',{class:'credit'},'Karta: Natural Earth. Städer: GeoNames (CC BY 4.0). Länskartor: © OpenStreetMap-bidragsgivare, GSHHG, geoBoundaries.')
   );
 }
 function connecting(){ screen='connecting'; save(); app.className=''; app.replaceChildren(h('h1',{},'📍 Närmast vinner'),h('p',{class:'center'},'Ansluter…'),leaveButton()); }
 
-const settingsText=()=>`${REGIONS[view.region].name} · ${view.count} ${view.count===1?'plats':'platser'}`;
+const settingsText=()=>view.evening?`Festkväll · ${view.evening.rounds.length} ${view.evening.rounds.length===1?'runda':'rundor'} · ${view.evening.count} ${view.evening.count===1?'fråga':'frågor'} per runda`:`${REGIONS[view.region].name} · ${view.count} ${view.count===1?'plats':'platser'}`;
 function drawLobby(){
   stopGame(); screen='lobby'; app.className='';
   const isHost=S.role==='host', link=location.href.split(/[?#]/)[0]+'?kod='+view.room;
@@ -311,19 +387,15 @@ function drawLobby(){
   const share=h('button',{class:'ghost',onclick:async()=>{ try{ if(navigator.share) await navigator.share({title:'Närmast vinner',url:link}); else{ await navigator.clipboard.writeText(link); share.textContent='Länken är kopierad'; } }catch{} }},'Dela länk');
   let settings=null;
   if(isHost){
-    const H=S.H;
-    const seg=h('div',{class:'seg'},Object.entries(REGIONS).map(([k,r])=>h('button',{id:'r'+k,class:k===H.region?'':'ghost','data-r':k,onclick:()=>{ H.region=k; [...seg.children].forEach(b=>b.className=b.dataset.r===k?'':'ghost'); publish(); }},r.name)));
-    const label=h('h2',{},'Antal platser: '+H.count);
-    const range=h('input',{type:'range',id:'count',min:1,max:20,value:H.count,'aria-label':'Antal platser',oninput:e=>{H.count=+e.target.value;label.textContent='Antal platser: '+H.count;},onchange:()=>publish()});
-    settings=h('div',{class:'card'},h('h2',{},'Inställningar'),seg,label,range);
+    settings=h('div',{class:'card',id:'setup'}); drawSetup(settings);
   }
   app.replaceChildren(
     h('h1',{},'📍 Närmast vinner'),
-    h('div',{class:'card'},h('p',{class:'muted center'},isHost?'Skanna för att gå med':'Du är med i spelet'),isHost?qr:'',h('div',{class:'code',id:'room'},view.room),isHost?share:h('p',{class:'center',id:'settings'})),
+    h('div',{class:'card'},h('p',{class:'muted center'},isHost?'Skanna för att gå med':'Du är med i spelet'),isHost?qr:'',h('div',{class:'code',id:'room'},view.room),isHost?share:h('p',{class:'center',id:'settings'}),isHost?h('p',{class:'muted center'},'Tv: öppna sidan på en dator kopplad till tv:n, skriv koden och välj Visa på tv.'):''),
     settings||'',
     h('div',{class:'card'},h('h2',{},'Spelare'),h('ul',{id:'players'})),
     isHost?h('button',{id:'start',onclick:startGame},'Alla är med – starta!'):h('p',{class:'muted center'},'Väntar på att spelet ska starta.'),
-    h('p',{class:'muted center'},'10 sekunder per plats. Tryck på kartan för att sätta nålen och nyp för att zooma. Avstånd och snabbhet ger poäng.'),
+    h('p',{class:'muted center'},'10 sekunder per fråga. Tryck på kartan eller dra i reglaget. Ju närmare och snabbare, desto fler poäng.'),
     leaveButton()
   );
   updateLobby(); scrollTo(0,0);
@@ -333,16 +405,46 @@ function updateLobby(){
   list.replaceChildren(...view.players.map(p=>h('li',{class:p.id===S.id?'me':null},h('span',{},p.name),h('b',{},p.online?'✓':'borta'))));
   const s=document.getElementById('settings'); if(s) s.textContent=settingsText();
 }
-function startGame(){
-  const H=S.H; H.phase='game'; H.gameNo++; const ids=pickCities(H.region,H.count); H.game={region:H.region,ids,places:ids.map(i=>DATA[H.region].cities[i])}; H.startedAt=Date.now();
+function drawSetup(box){
+  const H=S.H, party=H.mode==='party', redraw=()=>{ publish(); drawSetup(box); };
+  const seg=(items,on)=>h('div',{class:'seg'},items.map(([id,label,active])=>h('button',{id,class:active?'':'ghost','aria-pressed':active?'true':'false',onclick:()=>on(id)},label)));
+  const key=party?'partyCount':'count', max=party?10:20;
+  const text=()=>{ const n=H[key]; if(!party) return 'Antal platser: '+n;
+    return `Frågor per runda: ${n} · cirka ${Math.max(1,Math.round(H.party.length*(totalMs({places:{length:n}})/60000+0.5)))} min`; };
+  const label=h('h2',{},text());
+  const range=h('input',{type:'range',id:'count',min:1,max,value:H[key],'aria-label':party?'Frågor per runda':'Antal platser',oninput:e=>{H[key]=+e.target.value;label.textContent=text();},onchange:()=>publish()});
+  const val=x=>x.kind==='karta'?'karta-'+x.region:x.kind, options=[['ar','Årtal'],['antal','Antal'],...Object.entries(REGIONS).map(([k,r])=>['karta-'+k,'Karta: '+r.name])];
+  const parse=v=>v.startsWith('karta-')?{kind:'karta',region:v.slice(6)}:{kind:v};
+  box.replaceChildren(
+    seg([['single','Bara karta',!party],['party','🎉 Festkväll',party]],id=>{H.mode=id;redraw();}),
+    ...(party?[h('p',{class:'muted'},'Blandade rundor med gemensam ställning. Du startar varje runda, och sista frågan ger dubbla poäng.'),
+      ...H.party.map((x,i)=>h('div',{class:'row'},h('b',{},i+1),
+        h('select',{'aria-label':'Runda '+(i+1),onchange:e=>{H.party[i]=parse(e.target.value);redraw();}},options.map(([v,t])=>h('option',{value:v,selected:v===val(x)},t))),
+        h('button',{class:'ghost','aria-label':'Ta bort runda '+(i+1),disabled:H.party.length<2,onclick:()=>{H.party.splice(i,1);redraw();}},'×'))),
+      H.party.length<8?h('button',{id:'addround',class:'ghost',onclick:()=>{const last=H.party.at(-1).kind;H.party.push(last==='ar'?{kind:'antal'}:{kind:'ar'});redraw();}},'+ Lägg till runda'):'']
+      :[seg(Object.entries(REGIONS).map(([k,r])=>['r'+k,r.name,k===H.region]),id=>{H.region=id.slice(1);redraw();})]),
+    label,range);
+}
+function startRound(){
+  const H=S.H, party=H.mode==='party', x=party?H.party[H.idx]:{kind:'karta',region:H.region};
+  const pool=x.kind==='karta'?x.region:x.kind, list=QUESTIONS[pool]||DATA[pool].cities;
+  H.phase='game'; H.gameNo++;
+  H.game={kind:x.kind,region:x.region||null,places:pickCities(pool,party?H.partyCount:H.count).map(i=>list[i]),double:party&&H.idx===H.party.length-1};
+  H.startedAt=Date.now();
   for(const p of Object.values(H.players)){p.picks=[];p.done=false;}
   publish();
 }
+function startGame(){ S.H.idx=0; for(const p of Object.values(S.H.players)) p.carry=0; startRound(); }
+function nextRound(){
+  const H=S.H; for(const p of Object.values(H.players)) p.carry=(p.carry||0)+roundPoints(H,p);
+  H.idx++; startRound();
+}
 function newRound(){
-  const H=S.H; H.phase='lobby'; H.game=null;
-  for(const [id,p] of Object.entries(H.players)) if(id!==S.id&&Date.now()-(p.seen||0)>10000) delete H.players[id];
+  const H=S.H; H.phase='lobby'; H.game=null; H.idx=0;
+  for(const [id,p] of Object.entries(H.players)){ p.carry=0; p.picks=[]; if(id!==S.id&&Date.now()-(p.seen||0)>10000) delete H.players[id]; }
   publish();
 }
+const moreRounds=()=>!!view?.evening&&view.evening.idx<view.evening.rounds.length-1;
 
 /* ================= KARTAN ================= */
 const merc=lat=>-Math.log(Math.tan(Math.PI/4+Math.max(-84,Math.min(84,lat))*Math.PI/360))*180/Math.PI;
@@ -355,7 +457,7 @@ function pathsFor(r){
   return paths[r]={line:d.thin?0.55:0.9,rivers:d.rivers?lines(d.rivers):null,land:make(d.rings),lakes:make(d.lakes),border:d.border?(d.open?lines:make)(d.border):null};
 }
 
-function makeMap(region,box,onTap){
+function makeMap(region,box,onTap,size=1){
   const R=REGIONS[region], canvas=box.querySelector('canvas'), ctx=canvas.getContext('2d');
   const [w,s,e,n]=R.view, bounds={x0:w,x1:e,y0:merc(n),y1:merc(s)};
   let W=0,H=0,dpr=1,k=1,tx=0,ty=0,fit=1,marks={};
@@ -376,7 +478,7 @@ function makeMap(region,box,onTap){
   }
   const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const toScreen=(lat,lon)=>[lon*k+tx, merc(lat)*k+ty];
-  function dot(x,y,color){ ctx.beginPath(); ctx.arc(x,y,8,0,7); ctx.fillStyle=color; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke(); }
+  function dot(x,y,color){ ctx.beginPath(); ctx.arc(x,y,8*size,0,7); ctx.fillStyle=color; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke(); }
   function draw(){
     if(!W) return;
     const P=pathsFor(region);
@@ -389,6 +491,7 @@ function makeMap(region,box,onTap){
     if(P.border){ ctx.lineWidth=1.8/k; ctx.setLineDash([7/k,5/k]); ctx.strokeStyle=css('--ink'); ctx.globalAlpha=0.6; ctx.stroke(P.border); ctx.globalAlpha=1; ctx.setLineDash([]); }
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const {pick,answer}=marks;
+    if(marks.all) return drawAll();
     if(answer){
       const a=toScreen(answer[1],answer[2]);
       if(pick){ const g=toScreen(pick.lat,pick.lon); ctx.beginPath(); ctx.setLineDash([6,5]); ctx.moveTo(...g); ctx.lineTo(...a); ctx.lineWidth=2; ctx.strokeStyle=css('--ink'); ctx.stroke(); ctx.setLineDash([]); }
@@ -396,6 +499,23 @@ function makeMap(region,box,onTap){
       ctx.font='700 15px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle=css('--card'); ctx.strokeText(answer[0],a[0],a[1]-14); ctx.fillStyle=css('--ink'); ctx.fillText(answer[0],a[0],a[1]-14);
     }
     if(pick) dot(...toScreen(pick.lat,pick.lon),css('--accent'));
+  }
+  // Storbild: allas nålar. Namn som inte får plats hoppas över, färgen finns i listan bredvid.
+  function drawAll(){
+    const a=toScreen(marks.answer[1],marks.answer[2]), used=[], hit=b=>used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]);
+    const text=(t,x,y,px,color,must)=>{ ctx.font=`700 ${px}px system-ui,sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
+      const w=ctx.measureText(t).width, g=13*size, hgt=px*1.15;
+      for(const [lx,ly] of [[x+g,y],[x-g-w,y],[x-w/2,y-g-hgt/2],[x-w/2,y+g+hgt/2],...(must?[[x+g,y]]:[])]){
+        const b=[lx-2,ly-hgt/2,lx+w+2,ly+hgt/2]; if(!(must&&used.length>50)&&(hit(b)||b[0]<0||b[2]>W||b[1]<0||b[3]>H)) continue;
+        used.push(b); ctx.lineWidth=px/4; ctx.lineJoin='round'; ctx.strokeStyle=css('--card'); ctx.strokeText(t,lx,ly); ctx.fillStyle=color; ctx.fillText(t,lx,ly); return; } };
+    const at=marks.all.map(p=>({...p,xy:toScreen(p.lat,p.lon)}));
+    for(const p of at){ ctx.beginPath(); ctx.moveTo(...p.xy); ctx.lineTo(...a); ctx.lineWidth=2*size; ctx.globalAlpha=.45; ctx.strokeStyle=p.color; ctx.stroke(); ctx.globalAlpha=1; }
+    for(const [x,y] of [a,...at.map(p=>p.xy)]) used.push([x-8*size,y-8*size,x+8*size,y+8*size]);
+    for(const p of at) dot(...p.xy,p.color);
+    ctx.beginPath(); ctx.arc(...a,14*size,0,7); ctx.lineWidth=4*size; ctx.strokeStyle=css('--ok'); ctx.stroke(); dot(...a,css('--ok'));
+    text(marks.answer[0],...a,22*size,css('--ink'),true);
+    for(const p of at) text(p.name,...p.xy,16*size,css('--ink'));
+    ctx.textBaseline='alphabetic';
   }
   const zoomAt=(x,y,f)=>{ const nk=Math.max(fit,Math.min(fit*R.max,k*f)), g=nk/k; tx=x-(x-tx)*g; ty=y-(y-ty)*g; k=nk; clamp(); draw(); };
 
@@ -426,40 +546,77 @@ function makeMap(region,box,onTap){
     set(m){ marks=m; draw(); }, frame
   };
   function frame(){ // zooma så att både gissning och facit syns
-      const {pick,answer}=marks; const list=[[answer[2],merc(answer[1])]]; if(pick) list.push([pick.lon,merc(pick.lat)]);
+      const {pick,answer}=marks; const list=[[answer[2],merc(answer[1])]]; if(pick) list.push([pick.lon,merc(pick.lat)]); for(const p of marks.all||[]) list.push([p.lon,merc(p.lat)]);
       const xs=list.map(p=>p[0]), ys=list.map(p=>p[1]);
       const dx=Math.max(...xs)-Math.min(...xs), dy=Math.max(...ys)-Math.min(...ys);
-      k=Math.min(W*0.6/(dx||1e-6), H*0.6/(dy||1e-6), fit*(pick?(R.near||R.max*0.6):2.5)); k=Math.max(fit,k);
+      k=Math.min(W*0.6/(dx||1e-6), H*0.6/(dy||1e-6), fit*(pick||marks.all?.length?(R.near||R.max*0.6):2.5)); k=Math.max(fit,k);
       tx=W/2-(Math.max(...xs)+Math.min(...xs))/2*k; ty=H/2-(Math.max(...ys)+Math.min(...ys))/2*k; clamp(); draw();
   }
 }
 
+/* ================= ÅRTAL OCH ANTAL ================= */
+function makeAsk(g,box,onPick){
+  const val=h('div',{class:'val',id:'val'}), knob=h('i'), ans=h('i',{class:'ans',hidden:true});
+  const axis=h('div',{class:'axis',id:'axis',role:'slider',tabindex:0,'aria-label':KINDS[g.kind]},knob,ans), lo=h('span'), hi=h('span');
+  const minus=h('button',{'aria-label':'Mindre',onclick:()=>nudge(-1)},'−'), plus=h('button',{'aria-label':'Mer',onclick:()=>nudge(1)},'+');
+  const step=h('div',{class:'step'},minus,plus);
+  box.replaceChildren(val,axis,h('div',{class:'ends'},lo,hi),step);
+  let c=null, v=0, open=false;
+  const x=n=>(n-c[2])/(c[3]-c[2])*100+'%';
+  const text=n=>[showVal(g,c,n),g.kind==='ar'?'':h('small',{},' '+c[4])];
+  const draw=picked=>{ knob.style.left=x(v); knob.className=picked?'':'idle'; val.replaceChildren(...(picked?text(v):['?']));
+    axis.setAttribute('aria-valuemin',c[2]); axis.setAttribute('aria-valuemax',c[3]); axis.setAttribute('aria-valuenow',v); axis.setAttribute('aria-valuetext',withUnit(g,c,v)); };
+  const set=n=>{ if(!open) return; v=Math.max(c[2],Math.min(c[3],n)); draw(true); onPick(v); };
+  const nudge=d=>set(v+d*Math.max(1,stepOf(c)));
+  const from=ev=>{ const r=axis.getBoundingClientRect(), s=stepOf(c); set(Math.round(((ev.clientX-r.left)/r.width*(c[3]-c[2])+c[2])/s)*s); };
+  let down=false;
+  axis.onpointerdown=ev=>{ down=true; try{axis.setPointerCapture(ev.pointerId)}catch{} from(ev); };
+  axis.onpointermove=ev=>{ if(down) from(ev); };
+  axis.onpointerup=axis.onpointercancel=()=>{down=false};
+  axis.onkeydown=ev=>{ const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[ev.key]; if(d){ev.preventDefault();nudge(d);} };
+  const vis=on=>{for(const e of [axis,lo.parentNode,step]) e.style.visibility=on?'':'hidden';};
+  return {
+    wait(){ vis(false); val.textContent=''; },
+    show(q,pick){ c=q; open=true; down=false; v=pick?pick.v:Math.round((c[2]+c[3])/2); ans.hidden=true; knob.style.display=''; vis(true); lo.textContent=showVal(g,c,c[2]); hi.textContent=showVal(g,c,c[3]); draw(!!pick); },
+    reveal(q,pick){ c=q; open=false; down=false; vis(true); step.style.visibility='hidden'; if(pick) v=pick.v; draw(!!pick); if(!pick) knob.style.display='none';
+      lo.textContent=showVal(g,c,c[2]); hi.textContent=showVal(g,c,c[3]); ans.hidden=false; ans.style.left=x(c[1]);
+      val.replaceChildren(h('small',{},'Rätt svar'),h('br'),...text(c[1])); }
+  };
+}
+
 /* ================= SPELET ================= */
+const clock=()=>{ const t=Date.now()-S.start-COUNTDOWN; return t<0?{t,i:0,phase:'wait'}:{t,i:Math.floor(t/ROUND),phase:t%ROUND<GUESS?'guess':'reveal'}; };
 let timer=null, map=null, wake=null;
 function stopGame(){ clearInterval(timer); timer=null; map?.destroy(); map=null; }
 
 function play(){
   stopGame(); screen='game';
-  const {region}=S.game, cities=citiesFor(S.game);
-  const totalAt=i=>S.picks.slice(0,i).reduce((sum,p,j)=>sum+score(region,cities[j],p).points,0);
+  const G=S.game, isMap=G.kind==='karta', cities=citiesFor(G);
+  const totalAt=i=>S.picks.slice(0,i).reduce((sum,p,j)=>sum+score(G,j,p).points,0);
   if(Date.now()>=S.start+totalMs(S.game)) return final();
   try{ navigator.wakeLock?.request('screen').then(l=>wake=l).catch(()=>{}) }catch{}
 
   const num=h('span',{class:'muted'}), pts=h('span',{class:'muted'});
-  const title=h('div',{class:'city',id:'city'}), bar=h('i'), status=h('div',{class:'status',id:'status'});
+  const title=h('div',{class:isMap?'city':'city q',id:'city'}), chip=h('div',{class:'chip',id:'double',hidden:true},'Sista frågan: dubbla poäng!'), bar=h('i'), status=h('div',{class:'status',id:'status'});
   const over=h('div',{class:'over'});
-  const box=h('div',{class:'mapbox'},h('canvas',{id:'map','aria-label':'Blindkarta'}),over,
+  const box=!isMap?h('div',{class:'ask'}):h('div',{class:'mapbox'},h('canvas',{id:'map','aria-label':'Blindkarta'}),over,
     h('div',{class:'zoom'},
       h('button',{'aria-label':'Zooma in',onclick:()=>map.zoom(1.8)},'+'),
       h('button',{'aria-label':'Zooma ut',onclick:()=>map.zoom(1/1.8)},'−'),
       h('button',{'aria-label':'Hela kartan',onclick:()=>map.reset()},'⟲')));
   app.className='playing';
-  app.replaceChildren(h('div',{class:'top'},num,pts),title,h('div',{class:'timer'},bar),box,status);
+  app.replaceChildren(h('div',{class:'top'},num,pts),chip,title,h('div',{class:'timer'},bar),box,status);
+  if(!isMap) box.append(over);
   scrollTo(0,0);
 
-  let shown='';
-  const now=()=>{ const t=Date.now()-S.start-COUNTDOWN; return t<0?{t,i:0,phase:'wait'}:{t,i:Math.floor(t/ROUND),phase:t%ROUND<GUESS?'guess':'reveal'}; };
-  map=makeMap(region,box,(lat,lon)=>{
+  let shown='', now=clock;
+  let later=0;
+  const ask=isMap?null:makeAsk(G,box,v=>{
+    const c=now(); if(c.phase!=='guess'||c.i>=cities.length) return;
+    S.picks[c.i]={v,ms:c.t%ROUND}; save(); status.textContent='Svaret är satt. Du kan ändra dig.';
+    clearTimeout(later); later=setTimeout(()=>{ report(); if(S.role==='host') publish(); },250);
+  });
+  if(isMap) map=makeMap(G.region,box,(lat,lon)=>{
     const c=now(); if(c.phase!=='guess'||c.i>=cities.length) return;
     S.picks[c.i]={lat,lon,ms:c.t%ROUND}; save();
     map.set({pick:S.picks[c.i]});
@@ -473,19 +630,25 @@ function play(){
     const city=cities[c.i], key=c.phase+c.i;
     if(key!==shown){
       shown=key;
-      num.textContent=`Plats ${c.i+1} av ${cities.length}`;
+      const ev=view?.evening;
+      num.textContent=(ev?`Runda ${ev.idx+1} av ${ev.rounds.length} · `:'')+`${isMap?'Plats':'Fråga'} ${c.i+1} av ${cities.length}`;
+      chip.hidden=!(isDouble(G,c.i)&&c.phase!=='wait');
       pts.textContent=`${fmt(totalAt(c.phase==='reveal'?c.i+1:c.i))} poäng`;
       over.textContent='';
-      if(c.phase==='wait'){ title.textContent='Gör dig redo'; status.textContent=''; map.set({}); map.reset(); }
-      else if(c.phase==='guess'){ title.textContent=city[0]; map.set({pick:S.picks[c.i]}); map.reset(); status.textContent=S.picks[c.i]?'Nålen är satt. Du kan flytta den.':'Tryck på kartan.'; }
-      else{
-        title.textContent=region==='B'?city[0]:`${city[0]}, ${city[3]}`;
-        const r=score(region,city,S.picks[c.i]);
-        map.set({pick:S.picks[c.i],answer:city}); map.frame();
-        if(r.dist==null) status.textContent='Ingen nål den här gången. 0 poäng, men nästa tar du!';
+      if(c.phase==='wait'){ title.textContent=ev?roundName(G):'Gör dig redo'; status.textContent=ev?'Gör dig redo':''; if(isMap){ map.set({}); map.reset(); } else ask.wait(); }
+      else if(c.phase==='guess'){
+        title.textContent=city[0];
+        if(isMap){ map.set({pick:S.picks[c.i]}); map.reset(); status.textContent=S.picks[c.i]?'Nålen är satt. Du kan flytta den.':'Tryck på kartan.'; }
+        else{ ask.show(city,S.picks[c.i]); status.textContent=S.picks[c.i]?'Svaret är satt. Du kan ändra dig.':'Dra i reglaget. Finjustera med − och +.'; }
+      }else{
+        clearTimeout(later); report(); if(S.role==='host') setTimeout(publish,600); // så att sena svar hinner fram till tv:n
+        const r=score(G,c.i,S.picks[c.i]);
+        if(isMap){ title.textContent=G.region==='B'?city[0]:`${city[0]}, ${city[3]}`; map.set({pick:S.picks[c.i],answer:city}); map.frame(); }
+        else ask.reveal(city,S.picks[c.i]);
+        if(r.dist==null) status.textContent=(isMap?'Ingen nål':'Inget svar')+' den här gången. 0 poäng, men nästa tar du!';
         else{
-          const t=tier(region,r.dist), words=PRAISE[t];
-          status.replaceChildren(h('b',{},(t===0?'👏 ':t===1?'👍 ':'')+words[c.i%words.length]),h('br'),`${fmt(Math.round(r.dist))} km fel. +${fmt(r.points)} poäng`);
+          const t=tier(G,city,r.dist), words=PRAISE[t];
+          status.replaceChildren(h('b',{},(t===0?'👏 ':t===1?'👍 ':'')+(!isMap&&r.dist===0?'Exakt rätt!':words[c.i%words.length])),h('br'),`${!isMap&&r.dist===0?'':missText(G,city,r.dist)+' fel. '}+${fmt(r.points)} poäng`);
           if(t===0){ celebrate(7); applaud(1.8); }
         }
       }
@@ -504,8 +667,9 @@ function drawBoard(){
   board.replaceChildren(...all.map((p,j)=>h('li',{class:p.id===S.id?'me':null},
     h('span',{},`${['🥇','🥈','🥉'][j]||(j+1)+'.'} ${p.name}${p.done?'':p.online?' …':' (tappade kontakten)'}`),h('b',{},fmt(p.total)))));
   const top=all.filter(p=>p.total===all[0].total).map(p=>p.name).join(' och ');
-  document.getElementById('winner').textContent=waiting.length?'Väntar på '+waiting.map(p=>p.name).join(', ')+'…':`🏆 ${top} vinner!`;
+  document.getElementById('winner').textContent=waiting.length?'Väntar på '+waiting.map(p=>p.name).join(', ')+'…':moreRounds()?`${top} leder!`:`🏆 ${top} vinner!`;
   if(waiting.length) return;
+  if(moreRounds()){ document.getElementById('cheer').textContent=`Härnäst: ${view.evening.rounds[view.evening.idx+1]}`; return; }
   const me=all.find(p=>p.id===S.id), won=!!me&&me.total>0&&me.total===all[0].total;
   document.getElementById('cheer').textContent=won?'👏 Grattis, snyggt spelat! 👏':me?.total>0?'👏 Bra kämpat! Revansch nästa omgång?':'Övning ger färdighet.';
   if(won&&!cheered){ cheered=true; celebrate(16); applaud(3.5); }
@@ -513,25 +677,140 @@ function drawBoard(){
 let cheered=false;
 function final(){
   stopGame(); screen='final'; cheered=false; try{wake?.release()}catch{}
-  const {region}=S.game, cities=citiesFor(S.game);
-  const rows=cities.map((c,i)=>({c,...score(region,c,S.picks[i])}));
+  const G=S.game, isMap=G.kind==='karta', cities=citiesFor(G), ev=view?.evening, more=moreRounds();
+  const rows=cities.map((c,i)=>({c,...score(G,i,S.picks[i])}));
   app.className='';
   app.replaceChildren(
-    h('div',{class:'card'},h('h2',{class:'center',id:'winner'},'Räknar…'),h('p',{class:'center',id:'cheer'}),h('ol',{id:'board'})),
-    h('div',{class:'card'},h('h2',{},'Dina platser'),h('p',{class:'muted'},'Tryck på ett namn för att läsa om platsen på Wikipedia.'),h('ul',{id:'places'},rows.map(r=>h('li',{},
-      h('span',{},r.dist==null?'':['👏 ','👍 ','',''][tier(region,r.dist)],h('a',{href:r.c[4],target:'_blank',rel:'noopener'},r.c[0]),r.dist==null?' · ingen nål':` · ${fmt(Math.round(r.dist))} km`),h('b',{},fmt(r.points)))))),
-    S.role==='host'?h('button',{id:'new',onclick:newRound},'Ny omgång'):h('p',{class:'muted center'},'Värden kan starta en ny omgång.'),
+    h('div',{class:'card'},ev?h('p',{class:'muted center'},more?`Ställningen efter runda ${ev.idx+1} av ${ev.rounds.length}`:'Slutställning'):'',h('h2',{class:'center',id:'winner'},'Räknar…'),h('p',{class:'center',id:'cheer'}),h('ol',{id:'board'})),
+    h('div',{class:'card'},h('h2',{},isMap?'Dina platser':'Dina svar'),h('p',{class:'muted'},isMap?'Tryck på ett namn för att läsa om platsen på Wikipedia.':'Tryck på en fråga för att läsa mer på Wikipedia.'),h('ul',{id:'places'},rows.map(r=>h('li',{},
+      h('span',{},r.dist==null?'':['👏 ','👍 ','',''][tier(G,r.c,r.dist)],h('a',{href:wikiOf(G,r.c),target:'_blank',rel:'noopener'},r.c[0]),isMap?'':' '+withUnit(G,r.c,r.c[1]),r.dist==null?(isMap?' · ingen nål':' · inget svar'):r.dist===0?' · exakt!':isMap?` · ${missText(G,r.c,r.dist)}`:` · ${missText(G,r.c,r.dist)} fel`),h('b',{},fmt(r.points)))))),
+    S.role==='host'?(more?h('button',{id:'next',onclick:nextRound},`Starta runda ${ev.idx+2}: ${ev.rounds[ev.idx+1]}`):h('button',{id:'new',onclick:newRound},'Ny omgång')):h('p',{class:'muted center'},more?'Värden startar nästa runda.':'Värden kan starta en ny omgång.'),
     leaveButton()
   );
   scrollTo(0,0);
   report(); if(S.role==='host') publish(); else drawBoard();
 }
 
+/* ================= STORBILD ================= */
+// Tv:n är med i rummet utan att spela. Den följer värdens klocka och får allas svar först vid facit.
+let tvKey='';
+const tvColor=id=>colorOf(view.players.findIndex(p=>p.id===id));
+const byTotal=()=>view.players.slice().sort((a,b)=>b.total-a.total);
+function tvScreen(name,...kids){ stopGame(); screen=name; app.className='tv'; app.replaceChildren(...kids);
+  if(!document.querySelector('.tvbar')) document.body.append(h('div',{class:'tvbar'},
+    document.documentElement.requestFullscreen?h('button',{onclick:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}},'Helskärm'):'',h('button',{onclick:()=>leave()},'Stäng'))); }
+function tvApply(st){
+  if(!wake) try{ navigator.wakeLock?.request('screen').then(l=>{wake=l;l.onrelease=()=>{wake=null}}).catch(()=>{}) }catch{}
+  if(st.phase==='lobby'){ S.game=null; if(screen!=='tv-lobby') tvLobby(); tvNames(); return; }
+  if(st.gameNo!==S.gameNo||!S.game){ if(!validGame(st.game)) return; S.gameNo=st.gameNo; S.game=st.game; S.start=Date.now()-st.elapsed; save(); tvPlay(); }
+  else if(screen==='tv-game') tvTick(true);
+  else if(screen==='tv-final') tvFinal();
+  else tvPlay();
+}
+function tvLobby(){
+  const link=location.href.split(/[?#]/)[0]+'?kod='+view.room, qr=h('div',{id:'qr'}), px=Math.round(Math.min(innerHeight*.42,innerWidth*.34));
+  if(window.QRCode) new QRCode(qr,{text:link,width:px,height:px});
+  tvScreen('tv-lobby',h('h1',{},'📍 Närmast vinner'),h('div',{class:'cols half'},
+    h('div',{class:'card',style:'justify-content:center'},h('h2',{class:'center'},'Skanna för att gå med'),qr,h('div',{class:'code'},view.room)),
+    h('div',{class:'card'},h('h2',{id:'tvcount'}),h('div',{class:'names',id:'tvnames'}),h('p',{class:'muted',id:'tvset',style:'margin-top:auto'}))));
+}
+function tvNames(){
+  document.getElementById('tvcount').textContent=`${view.players.length} spelare`;
+  document.getElementById('tvnames').replaceChildren(...view.players.map(p=>h('span',{style:p.online?null:'opacity:.4'},p.name)));
+  document.getElementById('tvset').textContent=settingsText();
+}
+function tvPlay(){
+  const G=S.game, isMap=G.kind==='karta';
+  if(Date.now()>=S.start+totalMs(G)) return tvFinal();
+  tvKey='';
+  tvScreen('tv-game',h('div',{class:'top'},h('span',{class:'muted',id:'tvnum'}),h('span',{class:'chip',id:'tvdouble',hidden:true},'Dubbla poäng!'),h('span',{class:'muted',id:'tvans'})),
+    h('div',{class:'city',id:'city'}),h('div',{class:'timer'},h('i',{id:'tvbar'})),
+    h('div',{class:'cols'},isMap?h('div',{class:'mapbox',id:'tvbox'},h('canvas',{'aria-label':'Karta'}),h('div',{class:'over',id:'tvover'})):h('div',{class:'line',id:'tvbox'},h('div',{class:'in',id:'tvline'}),h('div',{class:'over',id:'tvover'})),
+      h('div',{class:'card side',id:'tvside'})));
+  if(isMap) map=makeMap(G.region,document.getElementById('tvbox'),()=>{},Math.max(1,innerHeight/620));
+  timer=setInterval(()=>tvTick(false),100); tvTick(true);
+}
+function tvSide(title,rows){
+  const box=document.getElementById('tvside'); box.classList.toggle('many',rows.length>9);
+  box.replaceChildren(h('h2',{},title),h('ol',{},rows.map(r=>h('li',{class:r.near?'near':null},h('span',{},h('em',{style:'background:'+tvColor(r.id)}),r.name),h('b',{},r.text)))));
+}
+function tvTick(fresh){
+  const c=clock(), G=S.game, $=id=>document.getElementById(id);
+  if(c.i>=G.places.length) return tvFinal();
+  const q=G.places[c.i], isMap=G.kind==='karta', key=c.phase+c.i, ev=view.evening, turn=key!==tvKey;
+  if(c.phase==='wait') $('tvover').textContent=Math.ceil(-c.t/1000); else if(turn) $('tvover').textContent='';
+  $('tvbar').style.transform=`scaleX(${c.phase==='wait'?1:c.phase==='guess'?1-(c.t%ROUND)/GUESS:0})`;
+  if(!turn&&!fresh) return;
+  tvKey=key;
+  $('tvnum').textContent=(ev?`Runda ${ev.idx+1} av ${ev.rounds.length} · `:'')+`${isMap?'Plats':'Fråga'} ${c.i+1} av ${G.places.length}`;
+  $('tvdouble').hidden=!isDouble(G,c.i)||c.phase==='wait';
+  const online=view.players.filter(p=>p.online).length, n=view.answered?.[c.i]||0;
+  $('tvans').textContent=c.phase==='guess'?`${n} av ${Math.max(online,n)} har svarat`:'';
+  $('city').textContent=c.phase==='wait'?roundName(G):isMap&&c.phase==='reveal'&&G.region!=='B'?`${q[0]}, ${q[3]}`:q[0];
+  if(c.phase!=='reveal'){
+    if(turn){ if(isMap){ map.set({}); map.reset(); } else { tvLine(G,c.phase==='wait'?null:q,null); if(c.phase==='guess') $('tvover').textContent='?'; } }
+    // bara avgjorda frågor räknas, annars skulle listan avslöja vem som svarat bra
+    if(turn) tvSide('Ställning',standingBefore(c.phase==='wait'?0:c.i));
+    return;
+  }
+  if(!Object.values(view.picks||{}).some(l=>l.length>c.i)){ // svaren kommer från värden strax efter att tiden gått ut
+    if(turn){ tvTick.sig=''; if(isMap){ map.set({answer:q,all:[]}); map.frame(); } else tvLine(G,q,[]); tvSide('Räknar…',[]); }
+    return;
+  }
+  const picks=view.players.map(p=>({...p,pick:view.picks?.[p.id]?.[c.i]})).filter(p=>p.pick).map(p=>({...p,...score(G,c.i,p.pick),color:tvColor(p.id)})).filter(p=>p.dist!=null).sort((a,b)=>a.dist-b.dist);
+  const sig=JSON.stringify(picks.map(p=>[p.id,p.pick,p.color])); if(!turn&&sig===tvTick.sig) return; tvTick.sig=sig;
+  if(isMap){ map.set({answer:q,all:picks.map(p=>({...p.pick,name:p.name,color:p.color}))}); map.frame(); } else tvLine(G,q,picks);
+  tvSide(picks.length?'Närmast: '+picks.filter(p=>p.dist===picks[0].dist).map(p=>p.name).join(', '):'Inga svar',picks.map(p=>({id:p.id,name:p.name,near:p.dist===picks[0].dist,text:`${p.dist===0?'exakt':missText(G,q,p.dist)} · +${fmt(p.points)}`})));
+  if(picks.length&&tier(G,q,picks[0].dist)===0&&tvTick.clap!==S.gameNo+key){ tvTick.clap=S.gameNo+key; celebrate(10); applaud(1.8); }
+}
+// Ställningen när i frågor är avgjorda
+function standingBefore(i){
+  return view.players.map(p=>{ let sum=p.carry||0; for(let k=0;k<i;k++) sum+=score(S.game,k,view.picks?.[p.id]?.[k]).points; return {id:p.id,name:p.name,sum}; })
+    .sort((a,b)=>b.sum-a.sum).map(p=>({...p,text:fmt(p.sum)}));
+}
+function tvLine(G,q,picks){
+  const el=document.getElementById('tvline'); el.replaceChildren(); el.style.visibility=q?'':'hidden'; if(!q) return;
+  const x=n=>(n-q[2])/(q[3]-q[2])*100;
+  if(!picks||x(q[1])>16) el.append(h('span',{class:'lab',style:'left:0'},showVal(G,q,q[2])));
+  if(!picks||x(q[1])<84) el.append(h('span',{class:'lab',style:'left:100%'},showVal(G,q,q[3])));
+  if(!picks) return;
+  el.append(h('span',{class:'facit',style:`left:${x(q[1])}%`},withUnit(G,q,q[1])),h('span',{class:'stem',style:`left:${x(q[1])}%;height:1.2em;width:8px;margin-left:-4px;margin-bottom:-.6em;opacity:1;background:var(--ok)`}));
+  // namnskyltar staplas uppåt så att de inte krockar
+  const W=el.clientWidth, H=el.parentNode.clientHeight*.7, small=picks.length>10, rows=[];
+  const tags=picks.slice().sort((a,b)=>a.pick.v-b.pick.v).map(p=>{ const t=h('span',{class:'who',style:`background:${p.color};${small?'font-size:.8em':''}`},`${p.name} ${showVal(G,q,p.pick.v)}`); el.append(t); return {p,t}; });
+  const step=(tags[0]?.t.offsetHeight||30)+6;
+  for(const {p,t} of tags){
+    const w=t.offsetWidth, cx=x(p.pick.v)/100*W, left=Math.max(-W*.07,Math.min(W*1.07-w,cx-w/2));
+    let row=rows.findIndex(end=>left>end+8); if(row<0){ row=rows.length; rows.push(0); } rows[row]=left+w;
+    t.dataset.row=row; t.style.left=left+'px';
+    el.prepend(h('span',{class:'stem','data-row':row,style:`left:${x(p.pick.v)}%;background:${p.color}`}));
+  }
+  const gap=Math.min(step,(H-step)/Math.max(1,rows.length));
+  for(const e of el.querySelectorAll('[data-row]')){ const up=18+e.dataset.row*gap; if(e.classList.contains('who')) e.style.bottom=up+'px'; else e.style.height=up+4+'px'; }
+}
+function tvFinal(){
+  const all=byTotal(), waiting=all.filter(p=>!p.done&&p.online), ev=view.evening, more=moreRounds();
+  const sig=JSON.stringify([S.gameNo,all.map(p=>[p.name,p.total]),waiting.length]); if(screen==='tv-final'&&sig===tvFinal.sig) return; tvFinal.sig=sig;
+  const row=(p,j)=>h('li',{},h('span',{},`${j+1}. ${p.name}`),h('b',{},fmt(p.total)));
+  if(waiting.length) tvScreen('tv-final',h('h1',{style:'margin:auto'},'Räknar…'));
+  else if(more) tvScreen('tv-final',h('h1',{},`Ställningen efter runda ${ev.idx+1} av ${ev.rounds.length}`),
+    h('div',{class:'cols half'},h('div',{class:all.length>12?'card side many':'card side'},h('ol',{},all.map(row))),
+      h('div',{class:'card',style:'justify-content:center;text-align:center'},h('p',{class:'muted'},'Härnäst'),h('div',{class:'city'},ev.rounds[ev.idx+1]),ev.idx+2===ev.rounds.length?h('p',{class:'chip'},'Sista rundan: sista frågan ger dubbelt'):'',h('p',{class:'muted'},'Värden startar när alla är redo.'))));
+  else{
+    const best=all[0]?.total, top=all.filter(p=>p.total===best).map(p=>p.name).join(' och '), rank=p=>all.findIndex(o=>o.total===p.total);
+    const place=p=>p?h('div',{},h('p',{},p.name),h('p',{class:'muted'},fmt(p.total)),h('i',{style:`height:${[34,24,16][rank(p)]}vh`},['🥇','🥈','🥉'][rank(p)])):h('div');
+    const rest=all.slice(3);
+    tvScreen('tv-final',h('h1',{},`🏆 ${top} vinner!`),h('div',{class:rest.length?'cols':'cols half',style:rest.length?null:'grid-template-columns:1fr'},h('div',{class:'podium'},place(all[1]),place(all[0]),place(all[2])),
+      rest.length?h('div',{class:rest.length>9?'card side many':'card side'},h('ol',{},rest.map((p,j)=>row(p,j+3)))):''));
+    if(tvFinal.clap!==S.gameNo){ tvFinal.clap=S.gameNo; celebrate(24); applaud(4); }
+  }
+}
+
 app.replaceChildren(h('p',{class:'center'},'Laddar platser…'));
 loadPlaces().then(()=>{
   if(!window.Peer){ app.replaceChildren(h('p',{class:'err'},'Kunde inte ladda spelet. Kontrollera internet och ladda om sidan.')); }
   else if(S.role==='host'&&S.H){ connecting(); openHost(true); startBeat(); publish(); }
-  else if(S.role==='guest'&&S.room){ connecting(); openGuest(); startBeat(); }
+  else if(isClient()&&S.room){ connecting(); openGuest(); startBeat(); }
   else home();
 }).catch(()=>app.replaceChildren(h('p',{class:'err'},'Kunde inte läsa listan med platser. Kontrollera internet och ladda om sidan.')));
 </script>
