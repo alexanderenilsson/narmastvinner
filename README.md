@@ -2,7 +2,8 @@
 
 Partyspel för mobilen där närmast svar vinner. En person skapar spelet, de andra går med via QR-kod eller spelkod.
 
-- 1–20 platser eller frågor per omgång, 10 sekunder var
+- 1–20 platser eller frågor per omgång: 5 sekunder att läsa, 10 sekunder att svara
+- Värden eller spelledaren kan pausa vid facit, eller välja **Pausa efter varje fråga** i lobbyn
 - Efter omgången länkar varje plats och fråga till Wikipedia
 - Värden minns vad som spelats och undviker att upprepa det
 - Poäng för avstånd och snabbhet, gemensam resultatlista på alla mobiler
