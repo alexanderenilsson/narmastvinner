@@ -4,9 +4,9 @@ Partyspel för mobilen där närmast svar vinner. En person skapar spelet, de an
 
 - 1–20 platser eller frågor per omgång, 10 sekunder var
 - Efter omgången länkar varje plats och fråga till Wikipedia
-- Värdens mobil minns vad som spelats och undviker att upprepa det
+- Värden minns vad som spelats och undviker att upprepa det
 - Poäng för avstånd och snabbhet, gemensam resultatlista på alla mobiler
-- Värdens mobil samlar in resultaten, så håll sidan öppen där
+- Värden (en mobil eller en storbild) samlar in resultaten, så håll sidan öppen där
 
 ## Spelen
 
@@ -21,12 +21,14 @@ Värden väljer spel i lobbyn och kan byta mellan omgångarna utan att någon be
 
 Värden väljer **Festkväll** i lobbyn och sätter ihop upp till åtta rundor: karta, årtal eller antal, 1–10 frågor per runda. Poängen följer med mellan rundorna, värden startar varje runda och kvällens sista fråga ger dubbla poäng.
 
-## Visa på tv
+## Storbild (valfritt)
 
-1. Öppna spelet på en dator som är kopplad till tv:n.
-2. Skriv in spelkoden och välj **Visa på tv**, sedan **Helskärm** nere till höger.
+Spelet fungerar helt utan dator eller tv. Finns en större skärm kan den användas på två sätt:
 
-Tv:n spelar inte själv. Den visar QR-kod, fråga, nedräkning, allas svar vid facit, ställning och prispall. Tappar den kontakten fortsätter spelet på mobilerna.
+- **Storbild är värd:** öppna spelet på datorn och välj **Storbild är värd**. Datorn håller i spelet, så ingen mobil behöver vara upplåst hela tiden. Första mobilen som går med blir spelledare och kan välja spel och starta rundor, precis som på datorn. Håll fliken öppen.
+- **Visa ett spel som en mobil är värd för:** skriv in spelkoden och välj **Visa på storbild**. Tappar storbilden kontakten fortsätter spelet på mobilerna.
+
+Välj **Helskärm** nere till höger. Storbilden visar QR-kod, fråga, nedräkning, allas svar vid facit, ställning och prispall.
 
 ## Ändra frågorna
 

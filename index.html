@@ -64,6 +64,8 @@ select{font:inherit;flex:1;min-width:0;padding:11px;border:2px solid var(--line)
 .ends{display:flex;justify-content:space-between;margin-top:-22px;color:var(--muted);font-variant-numeric:tabular-nums}
 .step{display:flex;justify-content:center;gap:14px}.step button{width:76px;font-size:1.5rem;padding:9px;background:transparent;color:var(--ink);border:2px solid var(--line)}
 /* storbild */
+.act{display:grid}button:disabled{opacity:.45;cursor:default}
+.tv .hostcol{display:flex;flex-direction:column;gap:1.4vh;padding-bottom:40px;min-height:0;font-size:max(15px,.72em)}.tv .hostcol #setup{flex:1 1 auto;min-height:0;overflow-y:auto;gap:9px}.tv .hostcol .names{max-height:5.4em;overflow:auto}.tv .hostcol>.card{flex:none}.tv .hostcol button{padding:.6em}.tv .act button{justify-self:center;font-size:1.1em;padding:.6em 1.6em}
 .tv .line .over{color:var(--line);font-size:9em}.tv .line .over:empty{display:none}
 #app.tv{max-width:none;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:2.2vh 2.2vw;gap:1.8vh;font-size:clamp(15px,2.5vh,40px)}
 .tv h1{font-size:2em}.tv h2{font-size:1.4em}.tv .muted{font-size:1em}.tv .card{padding:1em;gap:.7em;border-radius:.7em}
@@ -230,9 +232,32 @@ function applaud(sec){ // många korta brusklick låter som handklappningar
 /* ================= UPPKOPPLING ================= */
 // Den som skapar spelet (värden) samlar in allas nålar och skickar ut resultatlistan.
 const roundPoints=(H,p)=>H.game?H.game.places.reduce((sum,_,i)=>sum+score(H.game,i,p.picks[i]).points,0):0;
+// Värden kan vara en mobil som spelar med, eller en storbild (S.screen) som bara håller i spelet.
+// Med storbild som värd är första anslutna mobilen spelledare och kan styra spelet på distans.
+const isScreen=()=>S.role==='tv'||(S.role==='host'&&!!S.screen);
+const seenNow=p=>Date.now()-(p.seen||0)<10000;
+const leaderId=()=>S.screen?Object.entries(S.H.players).find(([,p])=>seenNow(p))?.[0]||null:null;
+const canControl=()=>S.role==='host'||(!!view?.leader&&view.leader===S.id);
+const cfgOf=H=>JSON.parse(JSON.stringify({mode:H.mode,region:H.region,count:H.count,party:H.party,partyCount:H.partyCount}));
+const int=(v,max)=>Number.isInteger(v)&&v>=1&&v<=max;
+const validCfg=c=>!!c&&(c.mode==='party'||Object.hasOwn(KINDS,c.mode))&&Object.hasOwn(REGIONS,c.region)&&int(c.count,20)&&int(c.partyCount,10)&&Array.isArray(c.party)&&int(c.party.length,8)
+  &&c.party.every(x=>!!x&&Object.hasOwn(KINDS,x.kind)&&(x.kind!=='karta'||Object.hasOwn(REGIONS,x.region)));
+function setCfg(c){
+  if(S.role==='host'){ if(S.H.phase==='lobby'&&validCfg(c)){ Object.assign(S.H,cfgOf(c)); publish(); } }
+  else if(conn?.open) conn.send({type:'cfg',cfg:c});
+}
+// gameNo gör att dubbeltryck, eller tryck på både mobil och storbild, bara räknas en gång
+function act(cmd){ if(S.role==='host') run(cmd,S.H.gameNo); else if(conn?.open) conn.send({type:'cmd',cmd,gameNo:S.gameNo}); }
+function run(cmd,gameNo){
+  const H=S.H, over=H.phase==='game'&&Date.now()>H.startedAt+totalMs(H.game)-1500;
+  if(cmd==='start'){ if(H.phase==='lobby'&&Object.keys(H.players).length) startGame(); }
+  else if(gameNo!==H.gameNo||!over) return;
+  else if(cmd==='next'){ if(H.mode==='party'&&H.idx<H.party.length-1) nextRound(); }
+  else if(cmd==='new') newRound();
+}
 function stateNow(){
   const H=S.H, party=H.mode==='party';
-  return {type:'state',room:S.room,phase:H.phase,gameNo:H.gameNo,game:H.game,elapsed:Date.now()-H.startedAt,mode:H.mode,region:H.region,count:H.count,
+  return {type:'state',room:S.room,phase:H.phase,gameNo:H.gameNo,game:H.game,elapsed:Date.now()-H.startedAt,mode:H.mode,region:H.region,count:H.count,leader:leaderId(),cfg:S.screen?cfgOf(H):null,
     evening:party?{idx:H.idx,rounds:H.party.map(roundName),count:H.partyCount}:null,
     players:Object.entries(H.players).map(([id,p])=>({id,name:p.name,done:p.done,online:id===S.id||Date.now()-(p.seen||0)<10000,
       carry:p.carry||0,total:(p.carry||0)+roundPoints(H,p)}))};
@@ -250,7 +275,7 @@ function publish(){
   const st=stateNow();
   for(const c of conns.values()) if(c.open) c.send(st);
   if(tvs.size){ const t=tvState(st); for(const c of tvs) if(c.open) c.send(t); else if(c.gone) tvs.delete(c); }
-  save(); apply(st);
+  save(); apply(S.screen?tvState(st):st);
 }
 const cleanPicks=a=>(Array.isArray(a)?a.slice(0,20):[]).map(p=>{
   if(!p||!Number.isFinite(p.ms)) return null;
@@ -280,6 +305,8 @@ function openHost(resuming){
           const picks=cleanPicks(m.picks), done=!!m.done;
           if(JSON.stringify(picks)!==JSON.stringify(pl.picks)||done!==pl.done){ pl.picks=picks; pl.done=done; publish(); }
         }
+        if(m.type==='cfg'&&pid===leaderId()) setCfg(m.cfg);
+        if(m.type==='cmd'&&pid===leaderId()) run(m.cmd,m.gameNo);
         if(m.type==='bye'){ delete H.players[pid]; conns.delete(pid); publish(); }
       }
     });
@@ -330,7 +357,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 function report(){
-  if(!S.role||S.role==='tv') return;
+  if(!S.role||isScreen()) return;
   if(S.role==='host'){
     const me=S.H.players[S.id];
     if(S.H.phase==='game'&&S.gameNo===S.H.gameNo){ me.picks=S.picks; me.done=isDone(); }
@@ -340,7 +367,7 @@ function report(){
 // Alla mobiler byter skärm utifrån värdens läge
 function apply(st){
   view=st;
-  if(S.role==='tv') return tvApply(st);
+  if(isScreen()) return tvApply(st);
   if(st.phase==='lobby'){ if(screen!=='lobby') drawLobby(); else updateLobby(); return; }
   if(st.gameNo!==S.gameNo||!S.game){ if(!validGame(st.game)) return; S.gameNo=st.gameNo; S.game=st.game; S.start=Date.now()-st.elapsed; S.picks=[]; save(); play(); }
   else if(screen!=='game'&&screen!=='final') play();
@@ -364,20 +391,20 @@ function home(error){
   const err=h('p',{class:'err'},error||'');
   const needName=()=>{ if(S.name) return false; err.textContent='Skriv ditt namn först.'; name.focus(); return true; };
   const codeIn=h('input',{type:'text',id:'code',placeholder:'Spelkod (4 bokstäver)',maxlength:4,autocapitalize:'characters',autocomplete:'off',value:urlRoom});
-  const create=()=>{ if(needName())return;
-    S.role='host'; S.room=letters(4);
-    S.H={phase:'lobby',gameNo:0,game:null,startedAt:0,region:'S',count:10,mode:'karta',party:[{kind:'karta',region:'S'},{kind:'ar'},{kind:'antal'},{kind:'karta',region:'E'}],partyCount:5,idx:0,players:{[S.id]:{name:S.name,picks:[],done:false}}};
+  const create=big=>{ if(!big&&needName())return;
+    S.role='host'; S.screen=big; S.room=letters(4);
+    S.H={phase:'lobby',gameNo:0,game:null,startedAt:0,region:'S',count:10,mode:'karta',party:[{kind:'karta',region:'S'},{kind:'ar'},{kind:'antal'},{kind:'karta',region:'E'}],partyCount:5,idx:0,players:big?{}:{[S.id]:{name:S.name,picks:[],done:false}}};
     connecting(); openHost(false); startBeat(); };
   const join=()=>{ if(needName())return; const r=codeIn.value.trim().toUpperCase();
     if(!/^[A-Z]{4}$/.test(r)){err.textContent='Koden har fyra bokstäver.';return;}
     S.role='guest'; S.room=r; connecting(); openGuest(); startBeat(); };
   const showTv=()=>{ const r=codeIn.value.trim().toUpperCase();
-    if(!/^[A-Z]{4}$/.test(r)){err.textContent='Skriv spelkoden från värdens mobil först.';codeIn.focus();return;}
+    if(!/^[A-Z]{4}$/.test(r)){err.textContent='Skriv spelkoden först. Den står på värdens skärm.';codeIn.focus();return;}
     S.role='tv'; S.room=r; connecting(); openGuest(); startBeat(); };
   app.replaceChildren(
     h('h1',{},'📍 Närmast vinner'), name, err,
-    urlRoom?'':h('div',{class:'card'},h('button',{id:'create',onclick:create},'Skapa nytt spel'),h('p',{class:'muted center'},'eller gå med i någon annans:')),
-    h('div',{class:'card'},codeIn,h('button',{id:'join',class:urlRoom?'':'ghost',onclick:join},'Gå med'),urlRoom?'':h('button',{id:'tv',class:'ghost',onclick:showTv},'📺 Visa på tv')),
+    urlRoom?'':h('div',{class:'card'},h('h2',{},'Nytt spel'),h('button',{id:'create',onclick:()=>create(false)},'📱 Mobilen är värd'),h('button',{id:'createbig',class:'ghost',onclick:()=>create(true)},'🖥️ Storbild är värd'),h('p',{class:'muted'},'Storbild: den här datorn eller tv:n håller i spelet, och alla spelar på sina mobiler.')),
+    h('div',{class:'card'},urlRoom?'':h('h2',{},'Gå med i ett spel'),codeIn,h('button',{id:'join',class:urlRoom?'':'ghost',onclick:join},'Gå med'),urlRoom?'':h('button',{id:'tv',class:'ghost',onclick:showTv},'🖥️ Visa på storbild')),
     h('p',{class:'credit'},'Karta: Natural Earth. Städer: GeoNames (CC BY 4.0). Länskartor: © OpenStreetMap-bidragsgivare, GSHHG, geoBoundaries.')
   );
 }
@@ -386,45 +413,56 @@ function connecting(){ screen='connecting'; save(); app.className=''; app.replac
 const many=(n,one,more)=>`${n} ${n===1?one:more}`;
 const settingsText=()=>view.evening?`Festkväll · ${many(view.evening.rounds.length,'runda','rundor')} · ${many(view.evening.count,'fråga','frågor')} per runda`
   :view.mode==='karta'?`Karta: ${REGIONS[view.region].name} · ${many(view.count,'plats','platser')}`:`${KINDS[view.mode]} · ${many(view.count,'fråga','frågor')}`;
+let lobbyCtrl=false;
 function drawLobby(){
   stopGame(); screen='lobby'; app.className='';
-  const isHost=S.role==='host', link=location.href.split(/[?#]/)[0]+'?kod='+view.room;
+  const isHost=S.role==='host', ctrl=lobbyCtrl=canControl(), link=location.href.split(/[?#]/)[0]+'?kod='+view.room;
   const qr=h('div',{id:'qr'}); if(isHost&&window.QRCode) new QRCode(qr,{text:link,width:180,height:180});
   const share=h('button',{class:'ghost',onclick:async()=>{ try{ if(navigator.share) await navigator.share({title:'Närmast vinner',url:link}); else{ await navigator.clipboard.writeText(link); share.textContent='Länken är kopierad'; } }catch{} }},'Dela länk');
   let settings=null;
-  if(isHost){
+  if(ctrl){
     settings=h('div',{class:'card',id:'setup'}); drawSetup(settings);
   }
   app.replaceChildren(
     h('h1',{},'📍 Närmast vinner'),
-    h('div',{class:'card'},h('p',{class:'muted center'},isHost?'Skanna för att gå med':'Du är med i spelet'),isHost?qr:'',h('div',{class:'code',id:'room'},view.room),isHost?share:h('p',{class:'center',id:'settings'}),isHost?h('p',{class:'muted center'},'Tv: öppna sidan på en dator kopplad till tv:n, skriv koden och välj Visa på tv.'):''),
+    h('div',{class:'card'},h('p',{class:'muted center'},isHost?'Skanna för att gå med':ctrl?'Du är spelledare. Välj spel och starta härifrån.':'Du är med i spelet'),isHost?qr:'',h('div',{class:'code',id:'room'},view.room),isHost?share:h('p',{class:'center',id:'settings'}),isHost?h('p',{class:'muted center'},'Storbild: öppna sidan på en dator eller tv, skriv koden och välj Visa på storbild.'):''),
     settings||'',
     h('div',{class:'card'},h('h2',{},'Spelare'),h('ul',{id:'players'})),
-    isHost?h('button',{id:'start',onclick:startGame},'Alla är med – starta!'):h('p',{class:'muted center'},'Väntar på att spelet ska starta.'),
+    ctrl?h('button',{id:'start',onclick:()=>act('start')},'Alla är med – starta!'):h('p',{class:'muted center'},'Väntar på att spelet ska starta.'),
     h('p',{class:'muted center'},'10 sekunder per fråga. Tryck på kartan eller dra i reglaget. Ju närmare och snabbare, desto fler poäng.'),
     leaveButton()
   );
   updateLobby(); scrollTo(0,0);
 }
 function updateLobby(){
+  if(canControl()!==lobbyCtrl) return drawLobby();
   const list=document.getElementById('players'); if(!list) return;
+  syncSetup();
   list.replaceChildren(...view.players.map(p=>h('li',{class:p.id===S.id?'me':null},h('span',{},p.name),h('b',{},p.online?'✓':'borta'))));
   const s=document.getElementById('settings'); if(s) s.textContent=settingsText();
 }
-function drawSetup(box){
-  const H=S.H, party=H.mode==='party', redraw=()=>{ publish(); drawSetup(box); };
+// Inställningarna kan ändras både på storbilden och på spelledarens mobil
+let setupAt=0;
+function syncSetup(){
+  const box=document.getElementById('setup'); if(!box||!view.cfg||Date.now()-setupAt<1500) return;
+  if(box.dataset.cfg!==JSON.stringify(view.cfg)) drawSetup(box);
+}
+function drawSetup(box,H=cfgOf(S.role==='host'?S.H:view.cfg)){
+  box.dataset.cfg=JSON.stringify(H);
+  const commit=()=>{ setupAt=Date.now(); box.dataset.cfg=JSON.stringify(H); setCfg(H); };
+  const party=H.mode==='party', redraw=()=>{ commit(); drawSetup(box,H); };
   const seg=(items,on)=>h('div',{class:'seg'},items.map(([id,label,active])=>h('button',{id,class:active?'':'ghost','aria-pressed':active?'true':'false',onclick:()=>on(id)},label)));
   const key=party?'partyCount':'count', max=party?10:20;
   const text=()=>{ const n=H[key], min=Math.max(1,Math.round((party?H.party.length:1)*(totalMs({places:{length:n}})/60000+(party?0.5:0))));
     return `${party?'Frågor per runda':H.mode==='karta'?'Antal platser':'Antal frågor'}: ${n} · cirka ${min} min`; };
   const label=h('h2',{},text());
-  const range=h('input',{type:'range',id:'count',min:1,max,value:H[key],'aria-label':party?'Frågor per runda':'Antal',oninput:e=>{H[key]=+e.target.value;label.textContent=text();},onchange:()=>publish()});
+  const range=h('input',{type:'range',id:'count',min:1,max,value:H[key],'aria-label':party?'Frågor per runda':'Antal',oninput:e=>{H[key]=+e.target.value;label.textContent=text();},onchange:commit});
   const val=x=>x.kind==='karta'?'karta-'+x.region:x.kind, options=[['ar','Årtal'],['antal','Antal'],...Object.entries(REGIONS).map(([k,r])=>['karta-'+k,'Karta: '+r.name])];
   const parse=v=>v.startsWith('karta-')?{kind:'karta',region:v.slice(6)}:{kind:v};
   box.replaceChildren(
     h('h2',{},'Välj spel'),
     seg([['karta','📍 Karta'],['ar','📅 Årtal'],['antal','🔢 Antal'],['party','🎉 Festkväll']].map(([id,t])=>[id,t,H.mode===id]),id=>{H.mode=id;redraw();}),
-    ...(party?[h('p',{class:'muted'},'Blandade rundor med gemensam ställning. Du startar varje runda, och sista frågan ger dubbla poäng.'),
+    ...(party?[h('p',{class:'muted'},'Blandade rundor med gemensam ställning. Sista frågan ger dubbla poäng.'),
       ...H.party.map((x,i)=>h('div',{class:'row'},h('b',{},i+1),
         h('select',{'aria-label':'Runda '+(i+1),onchange:e=>{H.party[i]=parse(e.target.value);redraw();}},options.map(([v,t])=>h('option',{value:v,selected:v===val(x)},t))),
         h('button',{class:'ghost','aria-label':'Ta bort runda '+(i+1),disabled:H.party.length<2,onclick:()=>{H.party.splice(i,1);redraw();}},'×'))),
@@ -616,7 +654,6 @@ function play(){
       h('button',{'aria-label':'Hela kartan',onclick:()=>map.reset()},'⟲')));
   app.className='playing';
   app.replaceChildren(h('div',{class:'top'},num,pts),chip,title,h('div',{class:'timer'},bar),box,status);
-  if(!isMap) box.append(over);
   scrollTo(0,0);
 
   let shown='', now=clock;
@@ -626,6 +663,7 @@ function play(){
     S.picks[c.i]={v,ms:c.t%ROUND}; save(); status.textContent='Svaret är satt. Du kan ändra dig.';
     clearTimeout(later); later=setTimeout(()=>{ report(); if(S.role==='host') publish(); },250);
   });
+  if(!isMap) box.append(over); // efter makeAsk, som fyller rutan
   if(isMap) map=makeMap(G.region,box,(lat,lon)=>{
     const c=now(); if(c.phase!=='guess'||c.i>=cities.length) return;
     S.picks[c.i]={lat,lon,ms:c.t%ROUND}; save();
@@ -670,8 +708,16 @@ function play(){
 }
 
 /* ================= RESULTAT ================= */
+// Knapp för nästa steg: hos värden och hos spelledaren
+function drawAct(){
+  const box=document.getElementById('act'); if(!box||!view) return;
+  const ev=view.evening, more=moreRounds(), ctrl=canControl(), sig=ctrl+'|'+more+'|'+S.gameNo; if(box.dataset.sig===sig) return; box.dataset.sig=sig;
+  box.replaceChildren(ctrl?(more?h('button',{id:'next',onclick:()=>act('next')},`Starta runda ${ev.idx+2}: ${ev.rounds[ev.idx+1]}`):h('button',{id:'new',onclick:()=>act('new')},'Ny omgång'))
+    :h('p',{class:'muted center'},(view.leader?'Spelledaren ':'Värden ')+(more?'startar nästa runda.':'kan starta en ny omgång.')));
+}
 function drawBoard(){
   const board=document.getElementById('board'); if(!board||!view) return;
+  drawAct();
   const all=view.players.slice().sort((a,b)=>b.total-a.total);
   const waiting=all.filter(p=>!p.done&&p.online);
   board.replaceChildren(...all.map((p,j)=>h('li',{class:p.id===S.id?'me':null},
@@ -694,21 +740,21 @@ function final(){
     h('div',{class:'card'},ev?h('p',{class:'muted center'},more?`Ställningen efter runda ${ev.idx+1} av ${ev.rounds.length}`:'Slutställning'):'',h('h2',{class:'center',id:'winner'},'Räknar…'),h('p',{class:'center',id:'cheer'}),h('ol',{id:'board'})),
     h('div',{class:'card'},h('h2',{},isMap?'Dina platser':'Dina svar'),h('p',{class:'muted'},isMap?'Tryck på ett namn för att läsa om platsen på Wikipedia.':'Tryck på en fråga för att läsa mer på Wikipedia.'),h('ul',{id:'places'},rows.map(r=>h('li',{},
       h('span',{},r.dist==null?'':['👏 ','👍 ','',''][tier(G,r.c,r.dist)],h('a',{href:wikiOf(G,r.c),target:'_blank',rel:'noopener'},r.c[0]),isMap?'':' '+withUnit(G,r.c,r.c[1]),r.dist==null?(isMap?' · ingen nål':' · inget svar'):r.dist===0?' · exakt!':isMap?` · ${missText(G,r.c,r.dist)}`:` · ${missText(G,r.c,r.dist)} fel`),h('b',{},fmt(r.points)))))),
-    S.role==='host'?(more?h('button',{id:'next',onclick:nextRound},`Starta runda ${ev.idx+2}: ${ev.rounds[ev.idx+1]}`):h('button',{id:'new',onclick:newRound},'Ny omgång')):h('p',{class:'muted center'},more?'Värden startar nästa runda.':'Värden kan starta en ny omgång.'),
+h('div',{id:'act',class:'act'}),
     leaveButton()
   );
-  scrollTo(0,0);
+  scrollTo(0,0); drawAct();
   report(); if(S.role==='host') publish(); else drawBoard();
 }
 
 /* ================= STORBILD ================= */
-// Tv:n är med i rummet utan att spela. Den följer värdens klocka och får allas svar först vid facit.
+// Storbilden spelar inte själv. Den visar ett spel som en mobil är värd för, eller är själv värd (S.screen).
 let tvKey='';
 const tvColor=id=>colorOf(view.players.findIndex(p=>p.id===id));
 const byTotal=()=>view.players.slice().sort((a,b)=>b.total-a.total);
 function tvScreen(name,...kids){ stopGame(); screen=name; app.className='tv'; app.replaceChildren(...kids);
   if(!document.querySelector('.tvbar')) document.body.append(h('div',{class:'tvbar'},
-    document.documentElement.requestFullscreen?h('button',{onclick:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}},'Helskärm'):'',h('button',{onclick:()=>leave()},'Stäng'))); }
+    document.documentElement.requestFullscreen?h('button',{onclick:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}},'Helskärm'):'',h('button',{id:'tvclose',onclick:()=>{ if(S.role!=='host'||confirm('Avsluta spelet för alla?')) leave(); }},S.role==='host'?'Avsluta spelet':'Stäng'))); }
 function tvApply(st){
   if(!wake) try{ navigator.wakeLock?.request('screen').then(l=>{wake=l;l.onrelease=()=>{wake=null}}).catch(()=>{}) }catch{}
   if(st.phase==='lobby'){ S.game=null; if(screen!=='tv-lobby') tvLobby(); tvNames(); return; }
@@ -722,12 +768,17 @@ function tvLobby(){
   if(window.QRCode) new QRCode(qr,{text:link,width:px,height:px});
   tvScreen('tv-lobby',h('h1',{},'📍 Närmast vinner'),h('div',{class:'cols half'},
     h('div',{class:'card',style:'justify-content:center'},h('h2',{class:'center'},'Skanna för att gå med'),qr,h('div',{class:'code'},view.room)),
-    h('div',{class:'card'},h('h2',{id:'tvcount'}),h('div',{class:'names',id:'tvnames'}),h('p',{class:'muted',id:'tvset',style:'margin-top:auto'}))));
+    S.role==='host'?h('div',{class:'hostcol'},h('div',{class:'card'},h('h2',{id:'tvcount'}),h('div',{class:'names',id:'tvnames'}),h('p',{class:'muted',id:'tvset'})),
+        h('div',{class:'card',id:'setup'}),h('button',{id:'start',onclick:()=>act('start')},'Alla är med – starta!'))
+      :h('div',{class:'card'},h('h2',{id:'tvcount'}),h('div',{class:'names',id:'tvnames'}),h('p',{class:'muted',id:'tvset',style:'margin-top:auto'}))));
+  if(S.role==='host') drawSetup(document.getElementById('setup'));
 }
 function tvNames(){
   document.getElementById('tvcount').textContent=`${view.players.length} spelare`;
   document.getElementById('tvnames').replaceChildren(...view.players.map(p=>h('span',{style:p.online?null:'opacity:.4'},p.name)));
-  document.getElementById('tvset').textContent=settingsText();
+  const boss=view.players.find(p=>p.id===view.leader)?.name;
+  document.getElementById('tvset').textContent=S.role!=='host'?settingsText():boss?`${boss} är spelledare och kan också styra från sin mobil.`:'Första mobilen som går med blir spelledare.';
+  if(S.role==='host'){ document.getElementById('start').disabled=!view.players.length; syncSetup(); }
 }
 function tvPlay(){
   const G=S.game, isMap=G.kind==='karta';
@@ -752,6 +803,7 @@ function tvTick(fresh){
   $('tvbar').style.transform=`scaleX(${c.phase==='wait'?1:c.phase==='guess'?1-(c.t%ROUND)/GUESS:0})`;
   if(!turn&&!fresh) return;
   tvKey=key;
+  if(turn&&c.phase==='reveal'&&S.role==='host') setTimeout(publish,600); // så att sena svar hinner fram
   $('tvnum').textContent=(ev?`Runda ${ev.idx+1} av ${ev.rounds.length} · `:'')+`${isMap?'Plats':'Fråga'} ${c.i+1} av ${G.places.length}`;
   $('tvdouble').hidden=!isDouble(G,c.i)||c.phase==='wait';
   const online=view.players.filter(p=>p.online).length, n=view.answered?.[c.i]||0;
@@ -805,15 +857,16 @@ function tvFinal(){
   if(waiting.length) tvScreen('tv-final',h('h1',{style:'margin:auto'},'Räknar…'));
   else if(more) tvScreen('tv-final',h('h1',{},`Ställningen efter runda ${ev.idx+1} av ${ev.rounds.length}`),
     h('div',{class:'cols half'},h('div',{class:all.length>12?'card side many':'card side'},h('ol',{},all.map(row))),
-      h('div',{class:'card',style:'justify-content:center;text-align:center'},h('p',{class:'muted'},'Härnäst'),h('div',{class:'city'},ev.rounds[ev.idx+1]),ev.idx+2===ev.rounds.length?h('p',{class:'chip'},'Sista rundan: sista frågan ger dubbelt'):'',h('p',{class:'muted'},'Värden startar när alla är redo.'))));
+      h('div',{class:'card',style:'justify-content:center;text-align:center'},h('p',{class:'muted'},'Härnäst'),h('div',{class:'city'},ev.rounds[ev.idx+1]),ev.idx+2===ev.rounds.length?h('p',{class:'chip'},'Sista rundan: sista frågan ger dubbelt'):'',S.role==='host'?h('div',{id:'act',class:'act'}):h('p',{class:'muted'},(view.leader?'Spelledaren':'Värden')+' startar när alla är redo.'))));
   else{
     const best=all[0]?.total, top=all.filter(p=>p.total===best).map(p=>p.name).join(' och '), rank=p=>all.findIndex(o=>o.total===p.total);
     const place=p=>p?h('div',{},h('p',{},p.name),h('p',{class:'muted'},fmt(p.total)),h('i',{style:`height:${[34,24,16][rank(p)]}vh`},['🥇','🥈','🥉'][rank(p)])):h('div');
     const rest=all.slice(3);
-    tvScreen('tv-final',h('h1',{},`🏆 ${top} vinner!`),h('div',{class:rest.length?'cols':'cols half',style:rest.length?null:'grid-template-columns:1fr'},h('div',{class:'podium'},place(all[1]),place(all[0]),place(all[2])),
-      rest.length?h('div',{class:rest.length>9?'card side many':'card side'},h('ol',{},rest.map((p,j)=>row(p,j+3)))):''));
+    tvScreen('tv-final',h('h1',{},all.length?`🏆 ${top} vinner!`:'Alla har lämnat spelet'),h('div',{class:rest.length?'cols':'cols half',style:rest.length?null:'grid-template-columns:1fr'},h('div',{class:'podium'},place(all[1]),place(all[0]),place(all[2])),
+      rest.length?h('div',{class:rest.length>9?'card side many':'card side'},h('ol',{},rest.map((p,j)=>row(p,j+3)))):''),S.role==='host'?h('div',{id:'act',class:'act'}):'');
     if(tvFinal.clap!==S.gameNo){ tvFinal.clap=S.gameNo; celebrate(24); applaud(4); }
   }
+  drawAct();
 }
 
 app.replaceChildren(h('p',{class:'center'},'Laddar platser…'));
