@@ -16,6 +16,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 #app.playing{height:100vh;height:100dvh;gap:8px}
 /* ingen textmarkering eller förstoringsglas när man drar */
 #app.playing,#app.playing *,#app.tv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#app.playing,#app.playing *{touch-action:none} /* nyp och dubbeltryck ska inte zooma webbsidan */
 #banner:empty{display:none}#banner{padding:6px}
 body:has(#app.playing) #banner:not(:empty){position:fixed;top:0;left:0;right:0;z-index:2;background:var(--card);font-size:.85rem}
 h1{font-size:1.8rem;text-align:center}
@@ -64,7 +65,7 @@ select{font:inherit;flex:1;min-width:0;padding:11px;border:2px solid var(--line)
 .ends{display:flex;justify-content:space-between;margin-top:-22px;color:var(--muted);font-variant-numeric:tabular-nums}
 .step{display:flex;justify-content:center;gap:14px}.step button{width:76px;font-size:1.5rem;padding:9px;background:transparent;color:var(--ink);border:2px solid var(--line)}
 .go{height:50px;flex:none;display:flex;align-items:center;justify-content:center}.go button{padding:10px 26px;min-width:60%}.go[hidden]{display:none}
-.locked canvas,.locked .zoom,.locked .axis,.locked .step{opacity:.45;pointer-events:none}.timer i.reading{background:var(--muted)}
+.locked .axis,.locked .step{opacity:.45;pointer-events:none}.mapbox.locked{background:var(--card)}.mapbox.locked canvas,.mapbox.locked .zoom{visibility:hidden}.timer i.reading{background:var(--muted)}
 .check{display:flex;align-items:center;gap:10px;padding:4px 0;cursor:pointer}.check input{width:22px;height:22px;accent-color:var(--accent)}
 /* storbild */
 .tv .top{min-height:2.6em;align-items:center}.tv .go{height:auto}.tv .go button{min-width:0;font-size:1em;padding:.45em 1.2em}
@@ -677,6 +678,10 @@ function drawGo(box,c){
   const button=(cmd,text)=>h('button',{id:cmd==='go'?'goon':'pausenow',class:cmd==='go'?'':'ghost',onclick:()=>act(cmd,c.i)},text);
   box.replaceChildren(what==='go'?button('go',last?'▶ Visa resultatet':'▶ Nästa fråga'):what==='pause'?button('pause','⏸ Pausa'):what==='held'?h('span',{class:'muted'},'⏸ Paus'):'');
 }
+// Safari struntar ibland i touch-action, så nyp på webbsidan stoppas även här. Kartan har sin egen zoom.
+const playing=()=>app.classList.contains('playing');
+for(const t of ['gesturestart','gesturechange']) document.addEventListener(t,ev=>{ if(playing()) ev.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',ev=>{ if(playing()&&ev.touches.length>1&&ev.cancelable) ev.preventDefault(); },{passive:false});
 function play(){
   stopGame(); screen='game';
   const G=S.game, isMap=G.kind==='karta', cities=citiesFor(G);
@@ -747,7 +752,7 @@ function play(){
       }
     }
     if(c.phase==='wait') over.textContent=Math.ceil(-c.t/1000);
-    if(c.phase==='read'){ const txt=`Läs frågan. Du kan svara om ${Math.ceil((READ-c.read)/1000)}…`; if(status.textContent!==txt) status.textContent=txt; }
+    if(c.phase==='read'){ const txt=`Läs frågan. Du kan svara om ${Math.ceil((READ-c.read)/1000)}…`; if(status.textContent!==txt) status.textContent=txt; if(isMap) over.textContent=Math.ceil((READ-c.read)/1000); }
     bar.style.transform=`scaleX(${barOf(c)})`;
     drawGo(go,c);
   }
