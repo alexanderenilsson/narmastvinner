@@ -86,7 +86,7 @@ select{font:inherit;flex:1;min-width:0;padding:11px;border:2px solid var(--line)
 .tv .stem{width:3px;margin-left:-1.5px;bottom:0;opacity:.8}.tv .who{white-space:nowrap;color:#fff;font-weight:700;border-radius:.4em;padding:.12em .5em;line-height:1.25}
 .tv .podium{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:1.5vw}.tv .podium div{width:24%;text-align:center;font-weight:750}
 .tv .podium p{font-size:1.35em;overflow:hidden;text-overflow:ellipsis}.tv .podium i{display:flex;font-style:normal;align-items:flex-start;justify-content:center;padding-top:.3em;font-size:2.4em;background:var(--bar);border-radius:.25em .25em 0 0;margin-top:.2em}
-.tvbar{position:fixed;right:10px;bottom:8px;display:flex;gap:6px;opacity:.25;z-index:4}.tvbar:hover,.tvbar:focus-within{opacity:1}.tvbar button{font-size:.8rem;padding:7px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tvbar{position:fixed;right:10px;bottom:8px;display:flex;gap:6px;opacity:.25;z-index:4}.tvbar:hover,.tvbar:focus-within,.tvbar.show{opacity:1}.tvbar button{font-size:.8rem;padding:7px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.clap{animation-name:clapfade}@keyframes clapfade{20%,80%{opacity:1}}}
 </style>
 </head>
@@ -412,6 +412,11 @@ function leave(message){
   const name=S.name; S=fresh(); S.name=name; save();
   peer=conn=null; setTimeout(()=>old?.destroy(),200);
   notice(''); home(message);
+}
+// Till den vanliga startsidan, utan spelkoden från en QR-länk
+function goHome(){
+  if(S.role==='host'&&!confirm('Du är värd. Avsluta spelet för alla och gå till startsidan?')) return;
+  leave(); setTimeout(()=>location.assign(location.href.split(/[?#]/)[0]),250); // hinner säga hej då till värden
 }
 const leaveButton=()=>h('button',{class:'ghost',id:'leave',onclick:()=>leave()},'Lämna spelet');
 
@@ -793,7 +798,7 @@ function final(){
     h('div',{class:'card'},h('h2',{},isMap?'Dina platser':'Dina svar'),h('p',{class:'muted'},isMap?'Tryck på ett namn för att läsa om platsen på Wikipedia.':'Tryck på en fråga för att läsa mer på Wikipedia.'),h('ul',{id:'places'},rows.map(r=>h('li',{},
       h('span',{},r.dist==null?'':['👏 ','👍 ','',''][tier(G,r.c,r.dist)],h('a',{href:wikiOf(G,r.c),target:'_blank',rel:'noopener'},r.c[0]),isMap?'':' '+withUnit(G,r.c,r.c[1]),r.dist==null?(isMap?' · ingen nål':' · inget svar'):r.dist===0?' · exakt!':isMap?` · ${missText(G,r.c,r.dist)}`:` · ${missText(G,r.c,r.dist)} fel`),h('b',{},fmt(r.points)))))),
 h('div',{id:'act',class:'act'}),
-    leaveButton()
+    h('button',{class:'ghost',id:'home',onclick:goHome},'Till startsidan')
   );
   scrollTo(0,0); drawAct();
   report(); if(S.role==='host') publish(); else drawBoard();
@@ -806,7 +811,9 @@ const tvColor=id=>colorOf(view.players.findIndex(p=>p.id===id));
 const byTotal=()=>view.players.slice().sort((a,b)=>b.total-a.total);
 function tvScreen(name,...kids){ stopGame(); screen=name; app.className='tv'; app.replaceChildren(...kids);
   if(!document.querySelector('.tvbar')) document.body.append(h('div',{class:'tvbar'},
-    document.documentElement.requestFullscreen?h('button',{onclick:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}},'Helskärm'):'',h('button',{id:'tvclose',onclick:()=>{ if(S.role!=='host'||confirm('Avsluta spelet för alla?')) leave(); }},S.role==='host'?'Avsluta spelet':'Stäng'))); }
+    document.documentElement.requestFullscreen?h('button',{onclick:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}},'Helskärm'):'',h('button',{id:'tvclose',onclick:goHome}))); 
+  const end=name==='tv-final'; document.querySelector('.tvbar').classList.toggle('show',end);
+  document.getElementById('tvclose').textContent=end?'Till startsidan':S.role==='host'?'Avsluta spelet':'Stäng'; }
 function tvApply(st){
   if(!wake) try{ navigator.wakeLock?.request('screen').then(l=>{wake=l;l.onrelease=()=>{wake=null}}).catch(()=>{}) }catch{}
   if(st.phase==='lobby'){ S.game=null; if(screen!=='tv-lobby') tvLobby(); tvNames(); return; }
